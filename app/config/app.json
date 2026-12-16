@@ -1,0 +1,95 @@
+{
+  // App config (JSONC). Loaded by server/server.ts loadAppConfig.
+  //
+  // ${VAR} / ${VAR:default} placeholders are substituted against process.env
+  // BEFORE JSON parsing. So catalog/schema/resource-IDs live in env (one
+  // source of truth), NOT as literals here — set them in `.env` (local dev +
+  // preview) or via the DAB (deployed; finalize_app.sh writes app.yaml's env).
+  //   - `${VAR}`           → empty string if unset
+  //   - `${VAR:default}`   → `default` if unset
+  // Empty values degrade gracefully (inert deep-link tile / skipped feature);
+  // the app still boots. See server.ts loadAppConfig for the substitution +
+  // the boot warnings.
+  //
+  // CUSTOMIZE per demo: branding, assistantScript, and data.tables names
+  // below. Everything else is env-driven and shouldn't need editing.
+
+  // ─ Agent backend: genieSpaceId is the Genie Agent space the ask_data tool
+  // queries (tables + the documents volume in pdfVolumePath). Set via env.
+
+  // dbdemos usage tracker app id (server/lib/tracker.ts). Must be UNIQUE per demo: the template id
+  // for a seed template, `<demo-slug>-<resource_suffix>` for a generated demo. Empty = no tracking.
+  "dbdemosAppId": "${DBDEMOS_APP_ID:oncology-waste-refunds-1376bb}",
+  "genieSpaceId":    "${GENIE_SPACE_ID:}",
+
+  // Agent LLM. Needs the Responses API (openai/v1/responses). databricks-gpt-5-4
+  // is the baseline; a newer GPT endpoint with /responses enabled works too.
+  // Non-Responses models (Claude etc.) 400 BAD_REQUEST.
+  "agentModel": "databricks-gpt-5-4",
+
+  // MLflow trace path. Empty → the app self-derives
+  // /Shared/solution_builder/<DATABRICKS_APP_NAME>-agent-traces at boot.
+  "mlflowExperimentId": "",
+  "agentMlflowExperimentPath": "${AGENT_MLFLOW_EXPERIMENT_PATH:}",
+
+  // Embedded AI/BI dashboard "Horizon Oncology Drug Waste & Refunds" (Analytics page).
+  "dashboardId": "${DASHBOARD_ID:}",
+
+  // Workspace resource IDs → deep-link URLs via /api/resources (/platform page).
+  "pipelineId":        "${PIPELINE_ID:}",
+  "warehouseId":       "${WAREHOUSE_ID:}",
+  "lakebaseProjectId": "${LAKEBASE_PROJECT_ID:}",
+  "appUrl":            "${APP_URL:}",
+  // No ML model in this demo.
+  "mlModelName":       "",
+  // Supplier returns & credit policy PDFs + Horizon SOPs, attached to the Genie agent.
+  "pdfVolumePath":     "/Volumes/${DEMO_CATALOG}/${DEMO_SCHEMA}/oncology_documents_1376bb",
+
+  // Delta source for the boot-time Lakebase seed (server/db/sync.ts).
+  // catalog + schema from env; table names = data_generation/build_tables.sql.
+  "data": {
+    "catalog": "${DEMO_CATALOG}",
+    "schema":  "${DEMO_SCHEMA}",
+    "tables": {
+      "clinics":            "raw_clinics",
+      "suppliers":          "raw_suppliers",
+      "drugs":              "raw_drugs",
+      "refundPolicies":     "raw_refund_policies",
+      "dispenseUsage":      "raw_dispense_usage",
+      "inventory":          "gold_inventory_expiry",
+      "transferCandidates": "gold_transfer_candidates",
+      "wastage":            "gold_wastage",
+      "claims":             "gold_refund_claims",
+      "transfers":          "raw_transfer_requests"
+    }
+  },
+
+  // Surfaces in the sidebar, dock header + page titles.
+  "branding": {
+    "appName": "Horizon Pharmacy Waste & Refunds"
+  },
+
+  // Dock's "Suggested next" chip walks this list. Step N unlocks once the
+  // previous assistant message contains any triggerAfter[] substring.
+  "assistantScript": [
+    {
+      "prompt": "Why are so many Vantage claims being denied?"
+    },
+    {
+      "prompt": "Which wastage logs will miss a supplier filing window this week?",
+      "triggerAfter": ["30", "window"]
+    },
+    {
+      "prompt": "Draft refund claims for them.",
+      "triggerAfter": ["filing deadline", "at risk"]
+    },
+    {
+      "prompt": "Yes, create and submit them.",
+      "triggerAfter": ["approve", "shall i"]
+    },
+    {
+      "prompt": "Now transfer the top 3 near-expiry lots to the clinics with demand.",
+      "triggerAfter": ["submitted"]
+    }
+  ]
+}

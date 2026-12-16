@@ -1,0 +1,40 @@
+{
+  "note": "This project's own deployed resources, written by the app each time it resolves their links for the project's target workspace. The POV deck stage takes addresses from here first, then from seed-live-demo.json.",
+  "assets": [
+    {
+      "kind": "data",
+      "label": "Catalog Explorer",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/explore/data/solution_builder/demo_oncology_waste_refunds_1376bb?o=7474648945524605"
+    },
+    {
+      "kind": "folder",
+      "label": "Workspace",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com#workspace/Workspace/Users/2301685f-87d8-4a01-9f27-b105951ab400/oncology_waste_refunds_1376bb"
+    },
+    {
+      "kind": "documents_volume",
+      "label": "Documents volume",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/explore/data/volumes/solution_builder/demo_oncology_waste_refunds_1376bb/oncology_documents_1376bb?o=7474648945524605"
+    },
+    {
+      "kind": "lakebase_project",
+      "label": "Lakebase",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/lakebase/projects/244c43ed-5ef2-45db-b5cd-66ea9cf9fedd"
+    },
+    {
+      "kind": "dashboard",
+      "label": "Dashboard",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/sql/dashboardsv3/01f1f97ea26b1817be285d936c049c31"
+    },
+    {
+      "kind": "genie",
+      "label": "Genie Space",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/genie/rooms/01f1f97e9c16106ba1593fccfc0bf313"
+    },
+    {
+      "kind": "warehouse",
+      "label": "SQL Warehouse",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/sql/warehouses/ee8c72aae9b962a8"
+    }
+  ]
+}

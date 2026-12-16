@@ -1,0 +1,35 @@
+{
+  "capabilities": {
+    "buildable": [
+      "aibi-dashboards",
+      "genie",
+      "synthetic-data-gen",
+      "unstructured-documents",
+      "databricks-apps",
+      "lakebase"
+    ],
+    "talking_track": [
+      "genie-code",
+      "genie-one",
+      "lakeflow-connect",
+      "unity-catalog"
+    ]
+  },
+  "resource_suffix": "1376bb",
+  "created_resources": {
+    "workspace_folder": "/Workspace/Users/2301685f-87d8-4a01-9f27-b105951ab400/oncology_waste_refunds_1376bb",
+    "catalog": "solution_builder",
+    "schema": "demo_oncology_waste_refunds_1376bb",
+    "warehouse_id": "ee8c72aae9b962a8",
+    "genie_space_id": "01f1f97e9c16106ba1593fccfc0bf313",
+    "dashboard_id": "01f1f97ea26b1817be285d936c049c31",
+    "documents_volume": "/Volumes/solution_builder/demo_oncology_waste_refunds_1376bb/oncology_documents_1376bb",
+    "lakebase_project_id": "244c43ed-5ef2-45db-b5cd-66ea9cf9fedd",
+    "lakebase_project_slug": "dbgen-oncology-waste-1376bb",
+    "lakebase_database": "dbgen_oncology_waste_1376bb",
+    "app": {
+      "name": "dbgen-oncology-waste-1376bb",
+      "deployment_note": "Preview-only build (not deployed). Lakebase on a dedicated project because the shared pool was at capacity."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+supplier_id,supplier_name,supplier_type,claims_contact
+SUP-01,Meridian Specialty Wholesale,wholesaler,claims@meridianspecialty.example
+SUP-02,OncoSource Distribution,wholesaler,returns@oncosource.example
+SUP-03,Vantage Oncology Wholesale,wholesaler,credits@vantageonc.example
+SUP-04,Keystone Biopharma Direct,manufacturer_direct,returns@keystonebio.example
+SUP-05,NorthStar Specialty Pharmacy Supply,wholesaler,rga@northstarsps.example

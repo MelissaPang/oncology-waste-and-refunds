@@ -1,0 +1,3394 @@
+{
+ "datasets": [
+  {
+   "name": "ds_inventory",
+   "displayName": "Inventory expiring \u2264 90 days",
+   "queryLines": [
+    "SELECT lot_record_id, clinic_name, drug_name, ndc, supplier_name, lot_number, expiration_date, quantity_on_hand,\n",
+    "       unit_cost_usd, value_at_risk_usd, days_to_expiry, expiry_bucket || ' days' AS expiry_bucket, surplus_units, surplus_value_usd,\n",
+    "       IF(days_to_expiry <= 30, value_at_risk_usd, 0) AS value_30d,\n",
+    "       IF(days_to_expiry <= 60, value_at_risk_usd, 0) AS value_60d,\n",
+    "       value_at_risk_usd AS value_90d\n",
+    "FROM gold_inventory_expiry\n",
+    "WHERE days_to_expiry <= 90\n",
+    "ORDER BY days_to_expiry\n"
+   ]
+  },
+  {
+   "name": "ds_transfers",
+   "displayName": "Transfer candidates",
+   "queryLines": [
+    "SELECT priority_rank, drug_name, ndc, lot_number, expiration_date, days_to_expiry, from_clinic_name AS clinic_name,\n",
+    "       to_clinic_name, to_clinic_avg_weekly_usage, surplus_units, transfer_units, transfer_value_usd\n",
+    "FROM gold_transfer_candidates\n",
+    "ORDER BY priority_rank\n"
+   ]
+  },
+  {
+   "name": "ds_wastage",
+   "displayName": "Wastage log",
+   "queryLines": [
+    "SELECT wastage_id, clinic_name, drug_name, ndc, supplier_name, lot_number, expiration_date, quantity, unit_cost_usd,\n",
+    "       wastage_cost_usd, reason, wastage_date, logged_date, days_expiry_to_log, is_late_log, is_incomplete,\n",
+    "       logged_by, logged_by_role, log_status, source_system, claim_status, filing_deadline,\n",
+    "       CASE WHEN clinic_name IN ('Riverside', 'Lakeview') THEN 'Riverside & Lakeview' ELSE 'Other 10 clinics' END AS clinic_group,\n",
+    "       CASE WHEN is_incomplete AND log_status = 'pending_review' THEN 'Pending \u00b7 incomplete'\n",
+    "            WHEN is_incomplete THEN 'Incomplete' ELSE 'Pending review' END AS review_flag,\n",
+    "       IF(log_status = 'pending_review', 1, 0) AS is_pending,\n",
+    "       IF(is_incomplete, 1, 0) AS is_incomplete_n,\n",
+    "       IF(wastage_date >= date_sub(DATE'2026-12-16', 30), wastage_cost_usd, 0) AS wastage_last30\n",
+    "FROM gold_wastage\n",
+    "ORDER BY wastage_date\n"
+   ]
+  },
+  {
+   "name": "ds_claims",
+   "displayName": "Refund claims",
+   "queryLines": [
+    "SELECT claim_id, supplier_name, clinic_name, drug_name, reason, lot_number, expiration_date, claim_amount_usd,\n",
+    "       credited_amount_usd, status, CAST(status_order AS STRING) || ' ' || status AS status_step, is_outstanding,\n",
+    "       created_date, submitted_date, credited_date, denied_date, denial_reason, filed_days_after_expiry, days_to_credit, days_open,\n",
+    "       IF(is_outstanding, claim_amount_usd, 0) AS outstanding_usd,\n",
+    "       IF(status = 'Denied', claim_amount_usd, 0) AS denied_usd,\n",
+    "       IF(supplier_name = 'Vantage Oncology Wholesale', 'Vantage', 'Other suppliers') AS supplier_group\n",
+    "FROM gold_refund_claims\n",
+    "ORDER BY created_date\n"
+   ],
+   "columns": [
+    {
+     "displayName": "Recovery rate",
+     "description": "Credited $ / claimed $",
+     "expression": "SUM(`credited_amount_usd`) / SUM(`claim_amount_usd`)"
+    }
+   ]
+  },
+  {
+   "name": "ds_supplier",
+   "displayName": "Supplier performance",
+   "queryLines": [
+    "SELECT supplier_name, month, wastage_usd, claimable_usd, claimed_usd, credited_usd, denied_usd, missed_usd, outstanding_usd,\n",
+    "       claim_count, denial_count, avg_days_to_credit,\n",
+    "       IF(month >= DATE'2026-09-01', 'Since Sep 1 (Vantage rev. 4)', 'Before Sep 1') AS policy_period\n",
+    "FROM gold_supplier_performance\n",
+    "WHERE month < DATE'2026-12-01'\n",
+    "ORDER BY month\n"
+   ],
+   "columns": [
+    {
+     "displayName": "Recovery rate",
+     "description": "Credited $ / (credited + denied + never-claimed $) \u2014 resolved credit only, claims still in flight excluded",
+     "expression": "SUM(`credited_usd`) / (SUM(`credited_usd`) + SUM(`denied_usd`) + SUM(`missed_usd`))"
+    },
+    {
+     "displayName": "Lost credit",
+     "description": "Denied + never-claimed credit",
+     "expression": "SUM(`denied_usd`) + SUM(`missed_usd`)"
+    }
+   ]
+  },
+  {
+   "name": "ds_review_queue",
+   "displayName": "Review queue",
+   "queryLines": [
+    "SELECT wastage_id, clinic_name, drug_name, supplier_name, lot_number, expiration_date, quantity, unit_cost_usd, wastage_cost_usd, reason,\n",
+    "       logged_by, logged_date, days_expiry_to_log, source_system, filing_deadline, wastage_date,\n",
+    "       CASE WHEN is_incomplete AND log_status = 'pending_review' THEN 'Pending \u00b7 incomplete'\n",
+    "            WHEN is_incomplete THEN 'Incomplete' ELSE 'Pending review' END AS review_flag\n",
+    "FROM gold_wastage\n",
+    "WHERE log_status = 'pending_review' OR (is_incomplete AND wastage_date >= DATE'2026-09-01')\n",
+    "ORDER BY log_status DESC, logged_date DESC\n"
+   ]
+  },
+  {
+   "name": "ds_denials",
+   "displayName": "Denied claims",
+   "queryLines": [
+    "SELECT claim_id, supplier_name, clinic_name, drug_name, denial_reason, claim_amount_usd, created_date,\n",
+    "       IF(supplier_name = 'Vantage Oncology Wholesale', 'Vantage', 'Other suppliers') AS supplier_group\n",
+    "FROM gold_refund_claims WHERE status = 'Denied'\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "expiring_soon",
+   "displayName": "Expiring Soon",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "p1_title",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Expiring Soon \u2014 use it or move it\n",
+        "**$135K of oncology inventory expires in the next 30 days, $317K within 60 and $550K within 90.** Most of it sits at **Riverside and Lakeview**, where an immunotherapy trial closed and Keytruda, Opdivo and Darzalex demand dropped. Northgate and Brookhaven use the same drugs every week. The *Transfer to another clinic* table ranks the lots to move first (SOP PHM-121). Filter by clinic or drug on the left."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_30",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "sum(value_30d)",
+           "expression": "SUM(`value_30d`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(value_30d)",
+         "displayName": "Expiring \u2264 30 days",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Expiring \u2264 30 days"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_60",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "sum(value_60d)",
+           "expression": "SUM(`value_60d`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(value_60d)",
+         "displayName": "Expiring \u2264 60 days",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Expiring \u2264 60 days"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_90",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "sum(value_90d)",
+           "expression": "SUM(`value_90d`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(value_90d)",
+         "displayName": "Expiring \u2264 90 days",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Expiring \u2264 90 days"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_transfer",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_transfers",
+         "fields": [
+          {
+           "name": "sum(transfer_value_usd)",
+           "expression": "SUM(`transfer_value_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(transfer_value_usd)",
+         "displayName": "Transferable to clinics with demand",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Transferable to clinics with demand"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "risk_by_clinic",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "sum(value_at_risk_usd)",
+           "expression": "SUM(`value_at_risk_usd`)"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "expiry_bucket",
+           "expression": "`expiry_bucket`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(value_at_risk_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "$ at risk",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "clinic_name",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Clinic"
+        },
+        "color": {
+         "fieldName": "expiry_bucket",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "0-30 days",
+            "color": "#D9534F"
+           },
+           {
+            "value": "31-60 days",
+            "color": "#F2B134"
+           },
+           {
+            "value": "61-90 days",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Expires in"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "$ at risk by clinic \u2014 30 / 60 / 90 days",
+        "showDescription": true,
+        "description": "Riverside and Lakeview hold most of the near-expiry value."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "risk_by_drug",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "sum(value_at_risk_usd)",
+           "expression": "SUM(`value_at_risk_usd`)"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          },
+          {
+           "name": "expiry_bucket",
+           "expression": "`expiry_bucket`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(value_at_risk_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "$ at risk",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "drug_name",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Drug"
+        },
+        "color": {
+         "fieldName": "expiry_bucket",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "0-30 days",
+            "color": "#D9534F"
+           },
+           {
+            "value": "31-60 days",
+            "color": "#F2B134"
+           },
+           {
+            "value": "61-90 days",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Expires in"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "$ at risk by drug"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 5,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "transfer_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_transfers",
+         "fields": [
+          {
+           "name": "priority_rank",
+           "expression": "`priority_rank`"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          },
+          {
+           "name": "ndc",
+           "expression": "`ndc`"
+          },
+          {
+           "name": "lot_number",
+           "expression": "`lot_number`"
+          },
+          {
+           "name": "expiration_date",
+           "expression": "`expiration_date`"
+          },
+          {
+           "name": "days_to_expiry",
+           "expression": "`days_to_expiry`"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "to_clinic_name",
+           "expression": "`to_clinic_name`"
+          },
+          {
+           "name": "to_clinic_avg_weekly_usage",
+           "expression": "`to_clinic_avg_weekly_usage`"
+          },
+          {
+           "name": "transfer_units",
+           "expression": "`transfer_units`"
+          },
+          {
+           "name": "transfer_value_usd",
+           "expression": "`transfer_value_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "priority_rank",
+          "displayName": "Priority"
+         },
+         {
+          "fieldName": "drug_name",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "ndc",
+          "displayName": "NDC"
+         },
+         {
+          "fieldName": "lot_number",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "expiration_date",
+          "displayName": "Expires"
+         },
+         {
+          "fieldName": "days_to_expiry",
+          "displayName": "Days left",
+          "style": {
+           "type": "basic",
+           "rules": [
+            {
+             "condition": {
+              "operand": {
+               "type": "data-value",
+               "value": "30"
+              },
+              "operator": "<="
+             },
+             "backgroundColor": {
+              "hex": "#F8D7D6"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fieldName": "clinic_name",
+          "displayName": "From clinic"
+         },
+         {
+          "fieldName": "to_clinic_name",
+          "displayName": "Transfer to"
+         },
+         {
+          "fieldName": "to_clinic_avg_weekly_usage",
+          "displayName": "Dest. weekly use"
+         },
+         {
+          "fieldName": "transfer_units",
+          "displayName": "Units"
+         },
+         {
+          "fieldName": "transfer_value_usd",
+          "displayName": "Value saved",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Transfer to another clinic \u2014 recommended moves",
+        "showDescription": true,
+        "description": "Lots the holding clinic won't use before expiry, matched to the clinic with the highest weekly demand."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 12,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "lots_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          },
+          {
+           "name": "ndc",
+           "expression": "`ndc`"
+          },
+          {
+           "name": "lot_number",
+           "expression": "`lot_number`"
+          },
+          {
+           "name": "expiration_date",
+           "expression": "`expiration_date`"
+          },
+          {
+           "name": "days_to_expiry",
+           "expression": "`days_to_expiry`"
+          },
+          {
+           "name": "quantity_on_hand",
+           "expression": "`quantity_on_hand`"
+          },
+          {
+           "name": "unit_cost_usd",
+           "expression": "`unit_cost_usd`"
+          },
+          {
+           "name": "value_at_risk_usd",
+           "expression": "`value_at_risk_usd`"
+          },
+          {
+           "name": "surplus_units",
+           "expression": "`surplus_units`"
+          },
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "clinic_name",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "drug_name",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "ndc",
+          "displayName": "NDC"
+         },
+         {
+          "fieldName": "lot_number",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "expiration_date",
+          "displayName": "Expires"
+         },
+         {
+          "fieldName": "days_to_expiry",
+          "displayName": "Days left",
+          "style": {
+           "type": "basic",
+           "rules": [
+            {
+             "condition": {
+              "operand": {
+               "type": "data-value",
+               "value": "30"
+              },
+              "operator": "<="
+             },
+             "backgroundColor": {
+              "hex": "#F8D7D6"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fieldName": "quantity_on_hand",
+          "displayName": "Qty"
+         },
+         {
+          "fieldName": "unit_cost_usd",
+          "displayName": "Unit cost",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "value_at_risk_usd",
+          "displayName": "$ at risk",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "surplus_units",
+          "displayName": "Surplus units"
+         },
+         {
+          "fieldName": "supplier_name",
+          "displayName": "Supplier"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "All lots expiring within 90 days"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 16,
+      "width": 12,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "wastage_review",
+   "displayName": "Wastage Log Review",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "p2_title",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Wastage Log Review \u2014 late and incomplete logs\n",
+        "**Wastage built up in October and spiked to ~$269K in November (\u22483\u00d7 the ~$90K monthly baseline)**, driven by expired Vantage immunotherapy lots at Riverside and Lakeview, and is now back toward normal. Those two clinics log expired drugs **~23 days after expiration** (everyone else ~4), still mostly in spreadsheets, which is why supplier filing windows are missed. The review queue at the bottom lists logs waiting for approval or missing a lot number or unit cost."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_w30",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(wastage_last30)",
+           "expression": "SUM(`wastage_last30`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(wastage_last30)",
+         "displayName": "Wastage, last 30 days",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage, last 30 days"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_pending",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(is_pending)",
+           "expression": "SUM(`is_pending`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(is_pending)",
+         "displayName": "Logs pending review",
+         "format": {
+          "type": "number-plain"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Logs pending review"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_incomplete",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(is_incomplete_n)",
+           "expression": "SUM(`is_incomplete_n`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(is_incomplete_n)",
+         "displayName": "Incomplete logs",
+         "format": {
+          "type": "number-plain"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Incomplete logs"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_daystolog",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "avg(days_expiry_to_log)",
+           "expression": "AVG(`days_expiry_to_log`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "avg(days_expiry_to_log)",
+         "displayName": "Avg days expiry \u2192 log",
+         "format": {
+          "type": "number-plain",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Avg days expiry \u2192 log"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "weekly_wastage",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "weekly(wastage_date)",
+           "expression": "DATE_TRUNC(\"WEEK\", `wastage_date`)"
+          },
+          {
+           "name": "sum(wastage_cost_usd)",
+           "expression": "SUM(`wastage_cost_usd`)"
+          },
+          {
+           "name": "clinic_group",
+           "expression": "`clinic_group`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "weekly(wastage_date)",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Week"
+        },
+        "y": {
+         "fieldName": "sum(wastage_cost_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Wastage $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "clinic_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Riverside & Lakeview",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Other 10 clinics",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Clinics"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Weekly wastage $ \u2014 Riverside & Lakeview vs the rest of the network",
+        "showDescription": true,
+        "description": "The November spike is almost entirely Riverside & Lakeview expired immunotherapy."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "days_to_log",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "avg(days_expiry_to_log)",
+           "expression": "AVG(`days_expiry_to_log`)"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "clinic_group",
+           "expression": "`clinic_group`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "avg(days_expiry_to_log)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Avg days expiry \u2192 log"
+        },
+        "y": {
+         "fieldName": "clinic_name",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Clinic"
+        },
+        "color": {
+         "fieldName": "clinic_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Riverside & Lakeview",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Other 10 clinics",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Clinics"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Avg days from expiration to log, by clinic",
+        "showDescription": true,
+        "description": "SOP PHM-114 target: logged within 7 days of expiration."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "by_reason",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(wastage_cost_usd)",
+           "expression": "SUM(`wastage_cost_usd`)"
+          },
+          {
+           "name": "reason",
+           "expression": "`reason`"
+          },
+          {
+           "name": "clinic_group",
+           "expression": "`clinic_group`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(wastage_cost_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Wastage $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "reason",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Reason"
+        },
+        "color": {
+         "fieldName": "clinic_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Riverside & Lakeview",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Other 10 clinics",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Clinics"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage $ by reason"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "p2_queue_hdr",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Review queue\n",
+        "Logs pending manager approval or missing required fields (lot number, unit cost)."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 17,
+      "width": 12,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "review_queue",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_review_queue",
+         "fields": [
+          {
+           "name": "wastage_id",
+           "expression": "`wastage_id`"
+          },
+          {
+           "name": "review_flag",
+           "expression": "`review_flag`"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          },
+          {
+           "name": "lot_number",
+           "expression": "`lot_number`"
+          },
+          {
+           "name": "expiration_date",
+           "expression": "`expiration_date`"
+          },
+          {
+           "name": "quantity",
+           "expression": "`quantity`"
+          },
+          {
+           "name": "unit_cost_usd",
+           "expression": "`unit_cost_usd`"
+          },
+          {
+           "name": "wastage_cost_usd",
+           "expression": "`wastage_cost_usd`"
+          },
+          {
+           "name": "reason",
+           "expression": "`reason`"
+          },
+          {
+           "name": "logged_by",
+           "expression": "`logged_by`"
+          },
+          {
+           "name": "logged_date",
+           "expression": "`logged_date`"
+          },
+          {
+           "name": "days_expiry_to_log",
+           "expression": "`days_expiry_to_log`"
+          },
+          {
+           "name": "source_system",
+           "expression": "`source_system`"
+          },
+          {
+           "name": "filing_deadline",
+           "expression": "`filing_deadline`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "wastage_id",
+          "displayName": "Log"
+         },
+         {
+          "fieldName": "review_flag",
+          "displayName": "Flag"
+         },
+         {
+          "fieldName": "clinic_name",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "drug_name",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "lot_number",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "expiration_date",
+          "displayName": "Expires"
+         },
+         {
+          "fieldName": "quantity",
+          "displayName": "Qty"
+         },
+         {
+          "fieldName": "unit_cost_usd",
+          "displayName": "Unit cost",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "wastage_cost_usd",
+          "displayName": "Cost",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "reason",
+          "displayName": "Reason"
+         },
+         {
+          "fieldName": "logged_by",
+          "displayName": "Logged by"
+         },
+         {
+          "fieldName": "logged_date",
+          "displayName": "Logged"
+         },
+         {
+          "fieldName": "days_expiry_to_log",
+          "displayName": "Days late"
+         },
+         {
+          "fieldName": "source_system",
+          "displayName": "Source"
+         },
+         {
+          "fieldName": "filing_deadline",
+          "displayName": "Claim deadline"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Pending or incomplete wastage logs"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "refund_claims",
+   "displayName": "Refund Claims",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "p3_title",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Refund Claims Tracker \u2014 Draft \u2192 Submitted \u2192 Approved \u2192 Credited / Denied\n",
+        "**Vantage Oncology Wholesale recovery collapsed after 2026-09-01**, when its Returns & Credit Policy rev. 4 cut the filing window from 90 to **30 days after expiration** and made partial-vial waste non-creditable. Late logs from Riverside & Lakeview now miss the window, and Vantage takes ~2 months to pay. Ask Genie *why* to get the cited policy."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_claimed",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "sum(claim_amount_usd)",
+           "expression": "SUM(`claim_amount_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(claim_amount_usd)",
+         "displayName": "Claimed",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Claimed"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_credited",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "sum(credited_amount_usd)",
+           "expression": "SUM(`credited_amount_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(credited_amount_usd)",
+         "displayName": "Credited",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Credited"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_outstanding",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "sum(outstanding_usd)",
+           "expression": "SUM(`outstanding_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(outstanding_usd)",
+         "displayName": "Outstanding (awaiting credit)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Outstanding (awaiting credit)"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_denied",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "sum(denied_usd)",
+           "expression": "SUM(`denied_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(denied_usd)",
+         "displayName": "Denied",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Denied"
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_dtc",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "avg(days_to_credit)",
+           "expression": "AVG(`days_to_credit`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "avg(days_to_credit)",
+         "displayName": "Avg days submitted \u2192 credited",
+         "format": {
+          "type": "number-plain",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 0
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Avg days submitted \u2192 credited"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "status_flow",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "status_step",
+           "expression": "`status_step`"
+          },
+          {
+           "name": "sum(claim_amount_usd)",
+           "expression": "SUM(`claim_amount_usd`)"
+          },
+          {
+           "name": "status_step",
+           "expression": "`status_step`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "status_step",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "custom-order",
+           "orderedValues": [
+            "1 Draft",
+            "2 Submitted",
+            "3 Approved",
+            "4 Credited",
+            "5 Denied"
+           ]
+          }
+         },
+         "displayName": "Status"
+        },
+        "y": {
+         "fieldName": "sum(claim_amount_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Claim $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "status_step",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "1 Draft",
+            "color": "#A7B4C2"
+           },
+           {
+            "value": "2 Submitted",
+            "color": "#328CC1"
+           },
+           {
+            "value": "3 Approved",
+            "color": "#0B3C5D"
+           },
+           {
+            "value": "4 Credited",
+            "color": "#6FB7B7"
+           },
+           {
+            "value": "5 Denied",
+            "color": "#D9534F"
+           }
+          ]
+         },
+         "displayName": "Status"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Claims by status ($)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 4,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "claim_vs_credit",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          },
+          {
+           "name": "sum(claim_amount_usd)",
+           "expression": "SUM(`claim_amount_usd`)"
+          },
+          {
+           "name": "sum(credited_amount_usd)",
+           "expression": "SUM(`credited_amount_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "mark": {
+        "layout": "group"
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Claimed vs credited $ by supplier"
+       },
+       "encodings": {
+        "y": {
+         "fieldName": "supplier_name",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Supplier"
+        },
+        "x": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(claim_amount_usd)",
+           "displayName": "Claimed"
+          },
+          {
+           "fieldName": "sum(credited_amount_usd)",
+           "displayName": "Credited"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 5,
+      "width": 8,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "recovery_period",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          },
+          {
+           "name": "policy_period",
+           "expression": "`policy_period`"
+          },
+          {
+           "name": "measure(Recovery rate)",
+           "expression": "MEASURE(`Recovery rate`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "mark": {
+        "layout": "group"
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Refund recovery rate by supplier \u2014 before vs since Sep 1",
+        "showDescription": true,
+        "description": "Recovery = credited $ \u00f7 (credited + denied + never-claimed $). Claims still in flight are excluded."
+       },
+       "encodings": {
+        "y": {
+         "fieldName": "supplier_name",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Supplier"
+        },
+        "x": {
+         "fieldName": "measure(Recovery rate)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 0
+          }
+         },
+         "displayName": "Recovery rate"
+        },
+        "color": {
+         "fieldName": "policy_period",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Before Sep 1",
+            "color": "#328CC1"
+           },
+           {
+            "value": "Since Sep 1 (Vantage rev. 4)",
+            "color": "#F2B134"
+           }
+          ]
+         },
+         "displayName": "Period"
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "denials",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_denials",
+         "fields": [
+          {
+           "name": "sum(claim_amount_usd)",
+           "expression": "SUM(`claim_amount_usd`)"
+          },
+          {
+           "name": "denial_reason",
+           "expression": "`denial_reason`"
+          },
+          {
+           "name": "supplier_group",
+           "expression": "`supplier_group`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(claim_amount_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Denied $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "denial_reason",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Denial reason"
+        },
+        "color": {
+         "fieldName": "supplier_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Vantage",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Other suppliers",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Supplier"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Denied $ by reason"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "open_claims",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "claim_id",
+           "expression": "`claim_id`"
+          },
+          {
+           "name": "status",
+           "expression": "`status`"
+          },
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          },
+          {
+           "name": "lot_number",
+           "expression": "`lot_number`"
+          },
+          {
+           "name": "claim_amount_usd",
+           "expression": "`claim_amount_usd`"
+          },
+          {
+           "name": "credited_amount_usd",
+           "expression": "`credited_amount_usd`"
+          },
+          {
+           "name": "submitted_date",
+           "expression": "`submitted_date`"
+          },
+          {
+           "name": "days_open",
+           "expression": "`days_open`"
+          },
+          {
+           "name": "filed_days_after_expiry",
+           "expression": "`filed_days_after_expiry`"
+          },
+          {
+           "name": "denial_reason",
+           "expression": "`denial_reason`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "claim_id",
+          "displayName": "Claim"
+         },
+         {
+          "fieldName": "status",
+          "displayName": "Status"
+         },
+         {
+          "fieldName": "supplier_name",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "clinic_name",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "drug_name",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "lot_number",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "claim_amount_usd",
+          "displayName": "Claim $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "credited_amount_usd",
+          "displayName": "Credited $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "submitted_date",
+          "displayName": "Submitted"
+         },
+         {
+          "fieldName": "days_open",
+          "displayName": "Days open"
+         },
+         {
+          "fieldName": "filed_days_after_expiry",
+          "displayName": "Filed days after expiry"
+         },
+         {
+          "fieldName": "denial_reason",
+          "displayName": "Denial reason"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Claims detail",
+        "showDescription": true,
+        "description": "Sort by Days open to chase overdue credits; filter Supplier = Vantage to see the window denials."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 17,
+      "width": 12,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "leadership",
+   "displayName": "Leadership Analytics",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "p4_title",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Leadership Analytics \u2014 wastage, recovery and vendor performance\n",
+        "Network-wide view for Finance and leadership (read-only, also in Genie One). Trailing 12 months of oncology drug wastage by month, clinic, drug and supplier; refund recovery and average days to credit for vendor negotiations."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_total_w",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "sum(wastage_usd)",
+           "expression": "SUM(`wastage_usd`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(wastage_usd)",
+         "displayName": "Wastage (12 months)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage (12 months)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_rr",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "measure(Recovery rate)",
+           "expression": "MEASURE(`Recovery rate`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "measure(Recovery rate)",
+         "displayName": "Refund recovery rate",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 0
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Refund recovery rate"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_lost",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "measure(Lost credit)",
+           "expression": "MEASURE(`Lost credit`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "measure(Lost credit)",
+         "displayName": "Credit lost (denied + missed)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Credit lost (denied + missed)"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_dtc2",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "avg(days_to_credit)",
+           "expression": "AVG(`days_to_credit`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "avg(days_to_credit)",
+         "displayName": "Avg days to credit",
+         "format": {
+          "type": "number-plain",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 0
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Avg days to credit"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w_month_sup",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "monthly(wastage_date)",
+           "expression": "DATE_TRUNC(\"MONTH\", `wastage_date`)"
+          },
+          {
+           "name": "sum(wastage_cost_usd)",
+           "expression": "SUM(`wastage_cost_usd`)"
+          },
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "monthly(wastage_date)",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Month"
+        },
+        "y": {
+         "fieldName": "sum(wastage_cost_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Wastage $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "supplier_name",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Vantage Oncology Wholesale",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Meridian Specialty Wholesale",
+            "color": "#328CC1"
+           },
+           {
+            "value": "OncoSource Distribution",
+            "color": "#6FB7B7"
+           },
+           {
+            "value": "Keystone Biopharma Direct",
+            "color": "#0B3C5D"
+           },
+           {
+            "value": "NorthStar Specialty Pharmacy Supply",
+            "color": "#F2B134"
+           }
+          ]
+         },
+         "displayName": "Supplier"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage $ by month and supplier"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w_clinic",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(wastage_cost_usd)",
+           "expression": "SUM(`wastage_cost_usd`)"
+          },
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          },
+          {
+           "name": "clinic_group",
+           "expression": "`clinic_group`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(wastage_cost_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Wastage $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "clinic_name",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Clinic"
+        },
+        "color": {
+         "fieldName": "clinic_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Riverside & Lakeview",
+            "color": "#D9534F"
+           },
+           {
+            "value": "Other 10 clinics",
+            "color": "#328CC1"
+           }
+          ]
+         },
+         "displayName": "Clinics"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage $ by clinic"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w_drug",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "sum(wastage_cost_usd)",
+           "expression": "SUM(`wastage_cost_usd`)"
+          },
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sum(wastage_cost_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Wastage $",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "drug_name",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "displayName": "Drug"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Top wasted drugs ($)"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "scorecard",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          },
+          {
+           "name": "sum(wastage_usd)",
+           "expression": "SUM(`wastage_usd`)"
+          },
+          {
+           "name": "sum(claimable_usd)",
+           "expression": "SUM(`claimable_usd`)"
+          },
+          {
+           "name": "sum(claimed_usd)",
+           "expression": "SUM(`claimed_usd`)"
+          },
+          {
+           "name": "sum(credited_usd)",
+           "expression": "SUM(`credited_usd`)"
+          },
+          {
+           "name": "measure(Recovery rate)",
+           "expression": "MEASURE(`Recovery rate`)"
+          },
+          {
+           "name": "sum(denial_count)",
+           "expression": "SUM(`denial_count`)"
+          },
+          {
+           "name": "measure(Lost credit)",
+           "expression": "MEASURE(`Lost credit`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Supplier scorecard"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "supplier_name",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "sum(wastage_usd)",
+          "displayName": "Wastage $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "sum(claimable_usd)",
+          "displayName": "Claimable $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "sum(claimed_usd)",
+          "displayName": "Claimed $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "sum(credited_usd)",
+          "displayName": "Credited $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "measure(Recovery rate)",
+          "displayName": "Recovery %",
+          "format": {
+           "type": "number-percent",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         },
+         {
+          "fieldName": "sum(denial_count)",
+          "displayName": "Denials"
+         },
+         {
+          "fieldName": "measure(Lost credit)",
+          "displayName": "Lost credit $",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 0
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 17,
+      "width": 12,
+      "height": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "filters",
+   "displayName": "Filters",
+   "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "f_clinic",
+      "queries": [
+       {
+        "name": "f_clinic_ds_inventory",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_clinic_ds_transfers",
+        "query": {
+         "datasetName": "ds_transfers",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_clinic_ds_wastage",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_clinic_ds_claims",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_clinic_ds_review_queue",
+        "query": {
+         "datasetName": "ds_review_queue",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_clinic_ds_denials",
+        "query": {
+         "datasetName": "ds_denials",
+         "fields": [
+          {
+           "name": "clinic_name",
+           "expression": "`clinic_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_inventory",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_transfers",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_wastage",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_claims",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_review_queue",
+          "displayName": "Clinic"
+         },
+         {
+          "fieldName": "clinic_name",
+          "queryName": "f_clinic_ds_denials",
+          "displayName": "Clinic"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Clinic"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f_drug",
+      "queries": [
+       {
+        "name": "f_drug_ds_inventory",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_drug_ds_transfers",
+        "query": {
+         "datasetName": "ds_transfers",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_drug_ds_wastage",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_drug_ds_claims",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_drug_ds_review_queue",
+        "query": {
+         "datasetName": "ds_review_queue",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_drug_ds_denials",
+        "query": {
+         "datasetName": "ds_denials",
+         "fields": [
+          {
+           "name": "drug_name",
+           "expression": "`drug_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_inventory",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_transfers",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_wastage",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_claims",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_review_queue",
+          "displayName": "Drug"
+         },
+         {
+          "fieldName": "drug_name",
+          "queryName": "f_drug_ds_denials",
+          "displayName": "Drug"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Drug"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f_supplier",
+      "queries": [
+       {
+        "name": "f_supplier_ds_inventory",
+        "query": {
+         "datasetName": "ds_inventory",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_supplier_ds_wastage",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_supplier_ds_claims",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_supplier_ds_supplier",
+        "query": {
+         "datasetName": "ds_supplier",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_supplier_ds_review_queue",
+        "query": {
+         "datasetName": "ds_review_queue",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_supplier_ds_denials",
+        "query": {
+         "datasetName": "ds_denials",
+         "fields": [
+          {
+           "name": "supplier_name",
+           "expression": "`supplier_name`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_inventory",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_wastage",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_claims",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_supplier",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_review_queue",
+          "displayName": "Supplier"
+         },
+         {
+          "fieldName": "supplier_name",
+          "queryName": "f_supplier_ds_denials",
+          "displayName": "Supplier"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Supplier"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 2,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f_date",
+      "queries": [
+       {
+        "name": "f_date_ds_wastage",
+        "query": {
+         "datasetName": "ds_wastage",
+         "fields": [
+          {
+           "name": "wastage_date",
+           "expression": "`wastage_date`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_date_ds_claims",
+        "query": {
+         "datasetName": "ds_claims",
+         "fields": [
+          {
+           "name": "created_date",
+           "expression": "`created_date`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_date_ds_review_queue",
+        "query": {
+         "datasetName": "ds_review_queue",
+         "fields": [
+          {
+           "name": "wastage_date",
+           "expression": "`wastage_date`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_date_ds_denials",
+        "query": {
+         "datasetName": "ds_denials",
+         "fields": [
+          {
+           "name": "created_date",
+           "expression": "`created_date`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-date-range-picker",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "wastage_date",
+          "queryName": "f_date_ds_wastage",
+          "displayName": "Wastage / claim date"
+         },
+         {
+          "fieldName": "created_date",
+          "queryName": "f_date_ds_claims",
+          "displayName": "Wastage / claim date"
+         },
+         {
+          "fieldName": "wastage_date",
+          "queryName": "f_date_ds_review_queue",
+          "displayName": "Wastage / claim date"
+         },
+         {
+          "fieldName": "created_date",
+          "queryName": "f_date_ds_denials",
+          "displayName": "Wastage / claim date"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Wastage / claim date"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 2,
+      "height": 2
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#F5F7FB",
+    "dark": "#0F1419"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#161B22"
+   },
+   "widgetBorderColor": {
+    "light": "#FFFFFF",
+    "dark": "#161B22"
+   },
+   "fontColor": {
+    "light": "#1F2530",
+    "dark": "#E8ECF0"
+   },
+   "selectionColor": {
+    "light": "#328CC1",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#0B3C5D",
+    "#328CC1",
+    "#6FB7B7",
+    "#F2B134",
+    "#D9534F",
+    "#8E6C8A",
+    "#5B8C5A",
+    "#A7B4C2"
+   ],
+   "widgetHeaderAlignment": "LEFT"
+  }
+ }
+}

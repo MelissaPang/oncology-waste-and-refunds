@@ -1,0 +1,257 @@
+# Horizon Community Oncology Network — Drug Waste & Refund Recovery.
+#
+# Re-creates the whole demo on ANY workspace (all parametrized via --var):
+#   schema + raw_data / oncology_documents volumes + AI/BI dashboard + the
+#   Horizon Pharmacy Waste & Refunds app shell, created by `bundle deploy`;
+#   then the setup job fills them in on `bundle run`:
+#     generate_data → build_tables (raw_* + gold_*) + upload_pdfs
+#     → deploy_genie (gold tables + supplier policy PDFs, waits for the index)
+#     → grant_app_uc → export_resources (exits a JSON manifest of every ID).
+#
+# No SDP pipeline and no ML in this demo: the gold tables are a small SQL CTAS
+# chain (src/data_generation/build_tables.sql).
+#
+# ── 5-command deploy — see dab_instructions.md ─────────────────────────────
+#   1. ./app/scripts/lakebase_setup_db.sh --db-name dbgen_oncology_waste_1376bb
+#   2. databricks bundle deploy --var catalog=… --var schema=… --var warehouse_id=…
+#   3. databricks bundle run oncology_waste_setup --var …
+#   4. ./app/scripts/lakebase_grant_app_credential.sh --app-name … --project-id … --db-name …
+#   5. ./app/scripts/finalize_app.sh
+#
+# ⚠️ NEVER `databricks apps update --json` the deployed app out of band — it
+#    replaces the whole spec and drops the `postgres` binding. Change app config
+#    here (+ redeploy) or in app.yaml (+ finalize_app.sh).
+
+bundle:
+  name: oncology_waste_refunds
+
+variables:
+  catalog:
+    description: "Unity Catalog for the Horizon oncology waste & refunds demo"
+    default: "solution_builder"
+  schema:
+    description: "Schema within the catalog (created by this bundle)"
+    default: "demo_oncology_waste_refunds_1376bb"
+  warehouse_id:
+    description: "SQL Warehouse ID — powers the dashboard, the Genie Agent and the app's analytics"
+
+  # ── App + Lakebase ──────────────────────────────────────────────────────
+  app_name:
+    description: "Workspace app name (must be unique per workspace)"
+    default: "dbgen-oncology-waste-1376bb"
+  lakebase_project_slug:
+    description: |
+      Lakebase project SLUG (the name, NOT the UUID) — used in resource paths
+      `projects/<slug>/branches/...`. Created/reused by app/scripts/lakebase_setup_db.sh.
+      (resources.json's `lakebase_project_id` holds the UUID for the UI link — different value.)
+    default: "dbgen-oncology-waste-1376bb"
+  lakebase_branch_id:
+    description: "Lakebase branch within the project"
+    default: "production"
+  lakebase_database_name:
+    description: "Postgres database name for the app's wastage logs, claims and transfers"
+    default: "dbgen_oncology_waste_1376bb"
+  lakebase_database_id:
+    description: "Lakebase database resource ID: db- + database name with _ → - (created by lakebase_setup_db.sh)"
+    default: "db-dbgen-oncology-waste-1376bb"
+
+  # App runtime env (catalog/schema, dashboard + Genie IDs) is NOT set here:
+  # app/scripts/finalize_app.sh writes it into app.yaml from the setup job's
+  # export_resources exit JSON (the Genie Agent ID only exists after the job).
+
+# Build the app locally before sync — produces app/dist/ + app/client/dist/.
+artifacts:
+  default:
+    build: ./app/scripts/build-app.sh
+
+sync:
+  include:
+    - "src/**"
+    - "app/dist/**"          # server bundle (gitignored)
+    - "app/client/dist/**"   # client bundle (gitignored)
+    - "app/drizzle/**"       # generated Drizzle migrations read at boot
+  exclude:
+    - "app/node_modules/**"
+    - "app/.venv/**"
+    - "app/.env"
+    - "app/.env.*"
+    - "app/.preview.pgid"
+    - "app/.DS_Store"
+    - "app/playwright-report/**"
+    - "app/test-results/**"
+    - "app/tests/**"
+    - ".pdfvenv/**"
+    - "data_generation/out/**"
+    - "deck/**"
+    - "context/**"
+    # Local auth + tooling — never upload credentials to the workspace
+    # (no root .gitignore, so the bundle would otherwise sync them).
+    - ".databrickscfg"
+    - ".anthropic_token"
+    - "get_anthropic_token.sh"
+    - ".claude/**"
+    - "architecture.png"
+
+targets:
+  dev:
+    default: true
+    mode: development   # prefixes names with `[dev <user>]` and the schema with `dev_<user>_`
+  prod:
+    mode: production
+
+resources:
+  # ──────────────────────────────────────────────────────────────────────────
+  # Schema + volumes (no grants: blocks — the app SP is granted by grant_app_uc)
+  # ──────────────────────────────────────────────────────────────────────────
+  schemas:
+    oncology_schema:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+      comment: "Horizon Community Oncology Network – drug waste & refund recovery demo (synthetic data)"
+
+  volumes:
+    raw_data:
+      catalog_name: ${resources.schemas.oncology_schema.catalog_name}
+      schema_name: ${resources.schemas.oncology_schema.name}
+      name: "raw_data"
+      volume_type: "MANAGED"
+      comment: "Landing zone for synthetic source extracts (CSV): clinics, suppliers, drugs, refund policies, inventory, dispensing, wastage logs, refund claims, transfers"
+    oncology_documents:
+      catalog_name: ${resources.schemas.oncology_schema.catalog_name}
+      schema_name: ${resources.schemas.oncology_schema.name}
+      name: "oncology_documents"
+      volume_type: "MANAGED"
+      comment: "Supplier returns & credit policies, Horizon pharmacy SOPs and supplier performance reviews (PDF only). Use for policy / procedure / why questions; cite the file name."
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # AI/BI dashboard — Expiring Soon, Wastage Log Review, Refund Claims,
+  # Leadership Analytics. Queries use bare table names; rebound per target.
+  # ──────────────────────────────────────────────────────────────────────────
+  dashboards:
+    oncology_dashboard:
+      display_name: "[${bundle.target}] Horizon Oncology Drug Waste & Refunds"
+      file_path: ./src/dashboard/dashboard.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${resources.schemas.oncology_schema.catalog_name}
+      dataset_schema: ${resources.schemas.oncology_schema.name}
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # Horizon Pharmacy Waste & Refunds app (Databricks Apps + Lakebase)
+  # ──────────────────────────────────────────────────────────────────────────
+  apps:
+    oncology_app:
+      name: ${var.app_name}
+      description: "Horizon Pharmacy Waste & Refunds: expiring stock, wastage logging, refund claims, inter-clinic transfers and an assistant that drafts claims for approval"
+      source_code_path: ./app
+      lifecycle:
+        prevent_destroy: true
+      user_api_scopes:
+        - serving.serving-endpoints   # agent LLM (/serving-endpoints/responses)
+        - ai-gateway                  # required for the Responses API
+        - dashboards.genie            # ask_data → Genie Agent
+        - sql
+        - sql.statement-execution
+        - postgres                    # Lakebase
+        - catalog.catalogs:read
+        - catalog.schemas:read
+        - catalog.tables:read
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          postgres:
+            branch: projects/${var.lakebase_project_slug}/branches/${var.lakebase_branch_id}
+            database: projects/${var.lakebase_project_slug}/branches/${var.lakebase_branch_id}/databases/${var.lakebase_database_id}
+            permission: CAN_CONNECT_AND_CREATE
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # Setup job — fills the shells created by `bundle deploy`
+  # ──────────────────────────────────────────────────────────────────────────
+  jobs:
+    oncology_waste_setup:
+      name: "[${bundle.target}] Horizon Oncology Waste Setup"
+      description: "synthetic data → raw + gold tables → upload policy PDFs → Genie Agent (+ documents index) → app SP grants → export IDs"
+      tags:
+        solution_builder: "1376bb3d-7e0f-417a-b36b-02c73282a30f_0.0.0.post680.dev0+8f95cfeb"
+      tasks:
+        # 12 months of clinics, drugs, inventory, wastage logs, claims, transfers → CSV on raw_data
+        - task_key: generate_data
+          notebook_task:
+            notebook_path: ./src/data_generation/generate_data.py
+            base_parameters:
+              catalog: ${resources.schemas.oncology_schema.catalog_name}
+              schema:  ${resources.schemas.oncology_schema.name}
+          environment_key: sdk_default
+
+        # raw_* tables from the CSVs, then gold_wastage / gold_refund_claims /
+        # gold_inventory_expiry / gold_transfer_candidates / gold_supplier_performance
+        - task_key: build_tables
+          depends_on: [{ task_key: generate_data }]
+          notebook_task:
+            notebook_path: ./src/data_generation/build_tables.py
+            base_parameters:
+              catalog: ${resources.schemas.oncology_schema.catalog_name}
+              schema:  ${resources.schemas.oncology_schema.name}
+          environment_key: sdk_default
+
+        # Pre-rendered supplier policy / SOP PDFs → oncology_documents volume
+        - task_key: upload_pdfs
+          notebook_task:
+            notebook_path: ./src/deploy/upload_pdfs.py
+            base_parameters:
+              catalog: ${resources.schemas.oncology_schema.catalog_name}
+              schema:  ${resources.schemas.oncology_schema.name}
+          environment_key: sdk_default
+
+        # Genie Agent over the gold tables + the documents volume; waits for the index
+        - task_key: deploy_genie
+          depends_on: [{ task_key: build_tables }, { task_key: upload_pdfs }]
+          notebook_task:
+            notebook_path: ./src/deploy/deploy_genie.py
+            base_parameters:
+              catalog:      ${resources.schemas.oncology_schema.catalog_name}
+              schema:       ${resources.schemas.oncology_schema.name}
+              warehouse_id: ${var.warehouse_id}
+          environment_key: sdk_latest
+
+        # App SP: USE CATALOG/SCHEMA, SELECT, READ VOLUME + CAN_RUN on the Genie Agent
+        - task_key: grant_app_uc
+          depends_on: [{ task_key: deploy_genie }]
+          notebook_task:
+            notebook_path: ./src/deploy/grant_app_uc.py
+            base_parameters:
+              catalog:        ${resources.schemas.oncology_schema.catalog_name}
+              schema:         ${resources.schemas.oncology_schema.name}
+              app_name:       ${var.app_name}
+              genie_space_id: "{{tasks.deploy_genie.values.genie_space_id}}"
+          environment_key: sdk_latest
+
+        # Exit JSON read by app/scripts/finalize_app.sh
+        - task_key: export_resources
+          depends_on: [{ task_key: grant_app_uc }]
+          notebook_task:
+            notebook_path: ./src/deploy/export_resources.py
+            base_parameters:
+              app_name:         ${var.app_name}
+              catalog:          ${resources.schemas.oncology_schema.catalog_name}
+              schema:           ${resources.schemas.oncology_schema.name}
+              dashboard_id:     ${resources.dashboards.oncology_dashboard.id}
+              warehouse_id:     ${var.warehouse_id}
+              genie_space_id:   "{{tasks.deploy_genie.values.genie_space_id}}"
+              documents_volume: "{{tasks.deploy_genie.values.documents_volume}}"
+          environment_key: sdk_latest
+
+      environments:
+        - environment_key: sdk_default
+          spec:
+            client: "4"
+            dependencies:
+              - "numpy"
+              - "pandas"
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"

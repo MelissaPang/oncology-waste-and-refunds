@@ -1,0 +1,1212 @@
+{
+ "deck": "/app/python/source_code/projects/1376bb3d-7e0f-417a-b36b-02c73282a30f/deck/pov_deck.html",
+ "generated": "2026-12-16T19:55:42.333Z",
+ "canvas": {
+  "width": 1360,
+  "height": 765
+ },
+ "narrowWidth": 700,
+ "images": [
+  {
+   "file": "001-warm-1360-title-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 0,
+   "slideId": "title",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "002-warm-1360-big-picture-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 1,
+   "slideId": "big-picture",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "003-warm-1360-big-picture-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 1,
+   "slideId": "big-picture",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "004-warm-1360-big-picture-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 1,
+   "slideId": "big-picture",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "005-warm-1360-big-picture-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 1,
+   "slideId": "big-picture",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "006-warm-1360-intro-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 2,
+   "slideId": "intro",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "007-warm-1360-intro-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 2,
+   "slideId": "intro",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "008-warm-1360-intro-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 2,
+   "slideId": "intro",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "009-warm-1360-intro-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 2,
+   "slideId": "intro",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "010-warm-1360-story-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "011-warm-1360-story-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "012-warm-1360-story-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "013-warm-1360-story-3.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": 3,
+   "interaction": null
+  },
+  {
+   "file": "014-warm-1360-story-4.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": 4,
+   "interaction": null
+  },
+  {
+   "file": "015-warm-1360-story-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "016-warm-1360-live-demo-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "017-warm-1360-live-demo-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "018-warm-1360-live-demo-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "019-warm-1360-live-demo-3.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 3,
+   "interaction": null
+  },
+  {
+   "file": "020-warm-1360-live-demo-4.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 4,
+   "interaction": null
+  },
+  {
+   "file": "021-warm-1360-live-demo-5.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 5,
+   "interaction": null
+  },
+  {
+   "file": "022-warm-1360-live-demo-6.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 6,
+   "interaction": null
+  },
+  {
+   "file": "023-warm-1360-live-demo-7.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": 7,
+   "interaction": null
+  },
+  {
+   "file": "024-warm-1360-live-demo-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "025-warm-1360-one-decision-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "026-warm-1360-one-decision-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "027-warm-1360-one-decision-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "028-warm-1360-one-decision-3.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": 3,
+   "interaction": null
+  },
+  {
+   "file": "029-warm-1360-one-decision-4.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": 4,
+   "interaction": null
+  },
+  {
+   "file": "030-warm-1360-one-decision-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "031-warm-1360-one-decision-settled-inspect-context.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": {
+    "type": "inspect",
+    "id": "context"
+   }
+  },
+  {
+   "file": "032-warm-1360-one-decision-settled-inspect-control.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": {
+    "type": "inspect",
+    "id": "control"
+   }
+  },
+  {
+   "file": "033-warm-1360-one-decision-settled-inspect-cost.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": {
+    "type": "inspect",
+    "id": "cost"
+   }
+  },
+  {
+   "file": "034-warm-1360-one-decision-settled-inspect-choice.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": {
+    "type": "inspect",
+    "id": "choice"
+   }
+  },
+  {
+   "file": "035-warm-1360-platform-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 6,
+   "slideId": "platform",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "036-warm-1360-platform-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 6,
+   "slideId": "platform",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "037-warm-1360-platform-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 6,
+   "slideId": "platform",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "038-warm-1360-platform-3.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 6,
+   "slideId": "platform",
+   "build": 3,
+   "interaction": null
+  },
+  {
+   "file": "039-warm-1360-platform-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 6,
+   "slideId": "platform",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "040-warm-1360-phases-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "041-warm-1360-phases-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "042-warm-1360-phases-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "043-warm-1360-phases-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "044-warm-1360-phases-settled-simulate-phase.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": "settled",
+   "interaction": {
+    "type": "simulate",
+    "id": "phase",
+    "value": "augment"
+   }
+  },
+  {
+   "file": "045-warm-1360-phases-settled-simulate-phase.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": "settled",
+   "interaction": {
+    "type": "simulate",
+    "id": "phase",
+    "value": "automate"
+   }
+  },
+  {
+   "file": "046-warm-1360-phases-settled-simulate-phase.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 7,
+   "slideId": "phases",
+   "build": "settled",
+   "interaction": {
+    "type": "simulate",
+    "id": "phase",
+    "value": "reimagine"
+   }
+  },
+  {
+   "file": "047-warm-1360-close-0.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 8,
+   "slideId": "close",
+   "build": 0,
+   "interaction": null
+  },
+  {
+   "file": "048-warm-1360-close-1.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 8,
+   "slideId": "close",
+   "build": 1,
+   "interaction": null
+  },
+  {
+   "file": "049-warm-1360-close-2.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 0.5,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 8,
+   "slideId": "close",
+   "build": 2,
+   "interaction": null
+  },
+  {
+   "file": "050-warm-1360-close-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 8,
+   "slideId": "close",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "051-warm-1360-end-settled.png",
+   "theme": "warm",
+   "width": 1360,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 9,
+   "slideId": "end",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "052-warm-700-title-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 0,
+   "slideId": "title",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "053-warm-700-big-picture-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 849,
+   "pageHeight": 849,
+   "scrolls": true,
+   "topic": 1,
+   "slideId": "big-picture",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "054-warm-700-intro-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 1140,
+   "pageHeight": 1140,
+   "scrolls": true,
+   "topic": 2,
+   "slideId": "intro",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "055-warm-700-story-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 3,
+   "slideId": "story",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "056-warm-700-live-demo-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 840,
+   "pageHeight": 840,
+   "scrolls": true,
+   "topic": 4,
+   "slideId": "live-demo",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "057-warm-700-one-decision-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 1255,
+   "pageHeight": 1255,
+   "scrolls": true,
+   "topic": 5,
+   "slideId": "one-decision",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "058-warm-700-platform-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 930,
+   "pageHeight": 930,
+   "scrolls": true,
+   "topic": 6,
+   "slideId": "platform",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "059-warm-700-phases-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 884,
+   "pageHeight": 884,
+   "scrolls": true,
+   "topic": 7,
+   "slideId": "phases",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "060-warm-700-close-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 8,
+   "slideId": "close",
+   "build": "settled",
+   "interaction": null
+  },
+  {
+   "file": "061-warm-700-end-settled.png",
+   "theme": "warm",
+   "width": 700,
+   "scale": 1,
+   "height": 765,
+   "pageHeight": 765,
+   "scrolls": false,
+   "topic": 9,
+   "slideId": "end",
+   "build": "settled",
+   "interaction": null
+  }
+ ],
+ "facts": {
+  "topics": 10,
+  "activeSlides": 1,
+  "duplicateSlideIds": [],
+  "duplicateBuildIds": [],
+  "notesUnmatched": [],
+  "externalLinks": 12,
+  "linksMissingTargetOrRel": [],
+  "internalAnchorsWithNewTab": [],
+  "reducedMotionRule": true,
+  "printRule": true,
+  "noscript": false
+ },
+ "keyboard": {
+  "fromTopic": 1,
+  "stripDotsMatchBuilds": true,
+  "rightMovesBuildOnly": true,
+  "leftMovesBack": true,
+  "downMovesTopicAndRail": true,
+  "upMovesBack": true,
+  "cues": {
+   "start": {
+    "state": {
+     "topic": 1,
+     "slideId": "big-picture",
+     "build": 0,
+     "buildId": "bp-system",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 1,
+    "strip": 0,
+    "stripDots": 4
+   },
+   "right": {
+    "state": {
+     "topic": 1,
+     "slideId": "big-picture",
+     "build": 1,
+     "buildId": "bp-signal",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 1,
+    "strip": 1,
+    "stripDots": 4
+   },
+   "left": {
+    "state": {
+     "topic": 1,
+     "slideId": "big-picture",
+     "build": 0,
+     "buildId": "bp-system",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 1,
+    "strip": 0,
+    "stripDots": 4
+   },
+   "beforeDown": {
+    "state": {
+     "topic": 1,
+     "slideId": "big-picture",
+     "build": 0,
+     "buildId": "bp-system",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 1,
+    "strip": 0,
+    "stripDots": 4
+   },
+   "down": {
+    "state": {
+     "topic": 2,
+     "slideId": "intro",
+     "build": 0,
+     "buildId": "goal",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 2,
+    "strip": 0,
+    "stripDots": 4
+   },
+   "up": {
+    "state": {
+     "topic": 1,
+     "slideId": "big-picture",
+     "build": 0,
+     "buildId": "bp-system",
+     "settled": false,
+     "interaction": null
+    },
+    "rail": 1,
+    "strip": 0,
+    "stripDots": 4
+   }
+  },
+  "escapeEndsExploration": true
+ },
+ "controls": [
+  {
+   "slideId": "one-decision",
+   "type": "inspect",
+   "id": "context",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "one-decision",
+   "type": "inspect",
+   "id": "control",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "one-decision",
+   "type": "inspect",
+   "id": "cost",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "one-decision",
+   "type": "inspect",
+   "id": "choice",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "phases",
+   "type": "simulate",
+   "id": "phase=augment",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "phases",
+   "type": "simulate",
+   "id": "phase=automate",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  },
+  {
+   "slideId": "phases",
+   "type": "simulate",
+   "id": "phase=reimagine",
+   "found": true,
+   "onAfterFirst": true,
+   "offAfterSecond": true,
+   "buildUnchanged": true
+  }
+ ],
+ "contrast": {
+  "checked": 588,
+  "skipped": 104,
+  "failures": [
+   {
+    "theme": "warm",
+    "slideIds": [
+     "big-picture"
+    ],
+    "text": "The stakes",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "story"
+    ],
+    "text": "The outcome",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "live-demo"
+    ],
+    "text": "Act 8",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "one-decision"
+    ],
+    "text": "Choice",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "one-decision"
+    ],
+    "text": "Choice",
+    "ratio": 4.31,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "platform"
+    ],
+    "text": "Agentic data",
+    "ratio": 3.74,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.ln"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "platform"
+    ],
+    "text": "Unified governance",
+    "ratio": 3.74,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.ln"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "platform"
+    ],
+    "text": "Agentic work",
+    "ratio": 3.74,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.ln"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "platform"
+    ],
+    "text": "Agentic apps",
+    "ratio": 3.74,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.ln"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "phases"
+    ],
+    "text": "Where it leads",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "phases"
+    ],
+    "text": "Where it leads",
+    "ratio": 3.77,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "warm",
+    "slideIds": [
+     "close"
+    ],
+    "text": "Next step",
+    "ratio": 4.34,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "big-picture"
+    ],
+    "text": "The stakes",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "story"
+    ],
+    "text": "The outcome",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "live-demo"
+    ],
+    "text": "Act 8",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "one-decision"
+    ],
+    "text": "Choice",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "one-decision"
+    ],
+    "text": "Choice",
+    "ratio": 3.76,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "phases"
+    ],
+    "text": "Where it leads",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   },
+   {
+    "theme": "dark",
+    "slideIds": [
+     "close"
+    ],
+    "text": "Next step",
+    "ratio": 3.78,
+    "need": 4.5,
+    "fontSize": 12,
+    "selector": "span.k"
+   }
+  ]
+ },
+ "console": [],
+ "blocked": []
+}

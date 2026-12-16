@@ -1,0 +1,299 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "21a600248c2b42119a00aa717ace69ae",
+    "question": [
+     "How much inventory expires in the next 30, 60 and 90 days by clinic?"
+    ]
+   },
+   {
+    "id": "230fa9f03ba64067853e3cf5a128d3dc",
+    "question": [
+     "Which near-expiry drugs should we transfer first, and to which clinic?"
+    ]
+   },
+   {
+    "id": "51de066472024ee4a00e0fdfba7865a2",
+    "question": [
+     "Which clinics log expired drugs late, and how many logs are pending review?"
+    ]
+   },
+   {
+    "id": "5b5bc48d5d29451c9c927429dc53bb4c",
+    "question": [
+     "What is the refund recovery rate by supplier before and since September 1?"
+    ]
+   },
+   {
+    "id": "bbbff27f4078445ca9823192b03cb1cb",
+    "question": [
+     "Why are so many Vantage claims being denied?"
+    ]
+   },
+   {
+    "id": "d94cda08031845d19ab5c88efcfd34d0",
+    "question": [
+     "Which unclaimed wastage logs will miss a supplier filing window in the next 7 days?"
+    ]
+   },
+   {
+    "id": "f5719c1cec024337b8d14ca5ff0eb068",
+    "question": [
+     "What are the top 10 wasted drugs by dollars this year?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.gold_inventory_expiry",
+    "description": [
+     "Current on-hand inventory lots with days_to_expiry, 30/60/90 expiry bucket, projected use before expiry and surplus value."
+    ],
+    "column_configs": [
+     {
+      "column_name": "clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "drug_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "expiry_bucket",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "supplier_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.gold_refund_claims",
+    "description": [
+     "Supplier refund / credit claims: Draft \u2192 Submitted \u2192 Approved \u2192 Credited / Denied, with amounts, dates, denial reason and policy revision applied."
+    ],
+    "column_configs": [
+     {
+      "column_name": "clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "denial_reason",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "drug_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "status",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "supplier_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.gold_supplier_performance",
+    "description": [
+     "Supplier \u00d7 month refund performance: wastage, claimable, claimed, credited, denied, missed, outstanding $ and avg days to credit."
+    ],
+    "column_configs": [
+     {
+      "column_name": "supplier_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.gold_transfer_candidates",
+    "description": [
+     "Recommended inter-clinic transfers for lots expiring within 90 days that the holding clinic will not use in time; priority_rank 1 = transfer first."
+    ],
+    "column_configs": [
+     {
+      "column_name": "drug_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "from_clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "to_clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.gold_wastage",
+    "description": [
+     "One row per expired / wasted oncology drug log (12 months) with clinic, drug, supplier, applicable refund policy, filing deadline and claim outcome."
+    ],
+    "column_configs": [
+     {
+      "column_name": "claim_status",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "drug_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "log_status",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "reason",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "source_system",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "supplier_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.raw_clinics",
+    "description": [
+     "The 12 Horizon clinics with in-clinic pharmacies (region, city)."
+    ],
+    "column_configs": [
+     {
+      "column_name": "clinic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "region",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.raw_drugs",
+    "description": [
+     "Oncology drug reference: NDC, brand/generic name, infusion vs oral, unit cost, primary supplier."
+    ],
+    "column_configs": [
+     {
+      "column_name": "drug_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     },
+     {
+      "column_name": "generic_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.raw_refund_policies",
+    "description": [
+     "Supplier returns & credit policy terms by revision (filing window days, credit %, partial-vial eligibility). policy_document = PDF in the documents volume."
+    ]
+   },
+   {
+    "identifier": "solution_builder.demo_oncology_waste_refunds_1376bb.raw_suppliers",
+    "description": [
+     "Suppliers / wholesalers receiving refund claims."
+    ],
+    "column_configs": [
+     {
+      "column_name": "supplier_name",
+      "enable_entity_matching": true,
+      "enable_format_assistance": true
+     }
+    ]
+   }
+  ],
+  "volumes": [
+   {
+    "path": "/Volumes/solution_builder/demo_oncology_waste_refunds_1376bb/oncology_documents_1376bb",
+    "description": [
+     "Supplier Returns & Credit Policies (Vantage rev. 3 and rev. 4, Meridian, OncoSource, Keystone, NorthStar), Horizon SOPs PHM-114 (wastage logging) and PHM-121 (inter-clinic transfer), and the Q3 2026 Supplier Performance Review memo (PDF). Use them for WHY / what-does-the-policy-say / procedure questions, not for numbers. Cite the file you used by name. Key document: Vantage_Returns_Credit_Policy_rev4.pdf (effective 2026-09-01: 30-day filing window, partial vials not creditable)."
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "3241e992f3b34f039316ceceb70a28b4",
+    "content": [
+     "You support Maya Patel, Pharmacy Operations Manager at Horizon Community Oncology Network (12 clinics with in-clinic pharmacies). Today is 2026-12-16.",
+     "WHAT HAPPENED: oncology drug wastage spiked in Oct\u2013Nov 2026 (~3x the ~$95K/month baseline), driven by expired Keytruda / Opdivo / Darzalex (supplied by Vantage Oncology Wholesale) at Riverside and Lakeview, which log expired drugs ~23 days after expiration vs ~4 days elsewhere. Since 2026-09-01 Vantage refund recovery collapsed.",
+     "ROUTING: numbers, counts, totals and lists come from the tables. Policy, procedure and WHY questions (e.g. why claims are denied, filing windows, transfer rules) come from the documents volume \u2014 cite the file name. For 'why are Vantage claims denied', combine both: denial reasons and late logging from the tables, plus the rule change in Vantage_Returns_Credit_Policy_rev4.pdf.",
+     "DEFINITIONS: recovery rate = credited $ / (credited + denied + never-claimed claimable $), claims still in flight excluded. Outstanding = claims with status Submitted or Approved. Late log = days_expiry_to_log > 14. Expiring windows are cumulative: \u226430, \u226460, \u226490 days_to_expiry in gold_inventory_expiry. Transfer priority = gold_transfer_candidates.priority_rank.",
+     "Always express money in USD and name clinics, drugs and suppliers by name. Keep answers short and action-oriented."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "864c116661e44d6590dd0ff62e168f14",
+    "question": [
+     "Which near-expiry drugs should we transfer first, and to which clinic?"
+    ],
+    "sql": [
+     "SELECT priority_rank, drug_name, lot_number, expiration_date, days_to_expiry, from_clinic_name, to_clinic_name, transfer_units, transfer_value_usd\nFROM solution_builder.demo_oncology_waste_refunds_1376bb.gold_transfer_candidates ORDER BY priority_rank"
+    ]
+   },
+   {
+    "id": "bce92480ada3477c88705665eae00c6c",
+    "question": [
+     "What is the refund recovery rate by supplier before and since September 1?"
+    ],
+    "sql": [
+     "SELECT supplier_name, IF(month >= DATE'2026-09-01', 'Since 2026-09-01', 'Before 2026-09-01') AS period,\n  ROUND(SUM(credited_usd) / NULLIF(SUM(credited_usd) + SUM(denied_usd) + SUM(missed_usd), 0), 3) AS recovery_rate,\n  ROUND(SUM(credited_usd)) AS credited_usd, ROUND(SUM(denied_usd)) AS denied_usd, ROUND(SUM(missed_usd)) AS missed_usd\nFROM solution_builder.demo_oncology_waste_refunds_1376bb.gold_supplier_performance WHERE month < DATE'2026-12-01' GROUP BY ALL ORDER BY supplier_name, period"
+    ]
+   },
+   {
+    "id": "d44b2c1f15c548878eac851f7c2d5157",
+    "question": [
+     "Which unclaimed wastage logs will miss a supplier filing window in the next 7 days?"
+    ],
+    "sql": [
+     "SELECT wastage_id, clinic_name, drug_name, supplier_name, lot_number, expiration_date, filing_deadline, claimable_amount_usd, policy_id\nFROM solution_builder.demo_oncology_waste_refunds_1376bb.gold_wastage\nWHERE is_claimable AND claim_status = 'No claim' AND filing_deadline BETWEEN DATE'2026-12-16' AND DATE'2026-12-23'\nORDER BY filing_deadline, claimable_amount_usd DESC"
+    ]
+   }
+  ]
+ }
+}

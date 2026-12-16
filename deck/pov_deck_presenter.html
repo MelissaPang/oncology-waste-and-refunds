@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Presenter view for an html-it stepped deck. It sits on the presenter's own screen (camera side):
+   read the script aloud, watch the audience's current view, and drive the deck on the second screen. */
+:root{
+  --bg:#F9F7F4; --paper:#FFFFFF; --ink:#1B3139; --ink-2:#303F47; --muted:#5A6F77;
+  --line:#DCE0E2; --line-strong:#C4CCD6; --green:#00875C; --accent:#FF3621; --accent-ink:#BD2B26; --accent-fill:#BD2B26; --green-ink:#095A35; --amber-ink:#7D5319; --red:#FF3621; --navy:#1B3139;
+  --mint:#9ED6C4; --shadow:0 8px 34px rgba(0,0,0,.07);
+}
+html[data-theme="dark"]{
+  --bg:#0B2026; --paper:#1B3139; --ink:#FFFFFF; --ink-2:#C4CCD6; --muted:#90A5B1;
+  --line:#143D4A; --line-strong:#1B5162; --green:#42BA91; --accent:#FF5F46; --accent-ink:#FF9E94; --green-ink:#9ED6C4; --amber-ink:#FFDB96; --mint:#095A35; --shadow:0 10px 38px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%}
+body{background:var(--bg); color:var(--ink); font-family:"DM Sans",system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; overflow:hidden}
+.code{font-family:"DM Mono",monospace}
+
+/* header: where you are */
+.top{flex:none; display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding:16px 26px 12px; border-bottom:1px solid var(--line)}
+.eyebrow{font:600 12px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.eyebrow .n{display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:5px; background:var(--accent-fill); color:#fff; font-weight:700; margin-right:8px}
+.now{margin:7px 0 0; font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.meta{display:flex; align-items:center; gap:10px; font:600 12px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.pill{border:1px solid var(--line-strong); border-radius:999px; padding:6px 11px; background:var(--paper)}
+.pill.build{border-color:color-mix(in oklab,var(--green) 45%,var(--line)); color:var(--green-ink)}
+.pill.settled{border-color:color-mix(in oklab,var(--red) 45%,var(--line)); color: var(--accent-ink)}
+
+/* middle: the script to read aloud */
+.script{flex:0 1 auto; min-height:0; overflow:auto; padding:20px 26px 14px; max-width:1500px}
+.lbl{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 9px}
+.say{margin:0; font-size:clamp(22px,1.9vw,34px); line-height:1.42; font-weight:500; color:var(--ink); max-width:62ch}
+.cue{display:inline-flex; align-items:center; gap:9px; margin:0 0 14px; padding:7px 13px; border-radius:9px; font-size:16px; font-weight:600; color:var(--ink);
+  background:color-mix(in oklab,var(--red) 9%,var(--paper)); border:1px solid color-mix(in oklab,var(--red) 38%,var(--line))}
+.cue b{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; color: var(--accent-ink)}
+.cue[hidden]{display:none}
+.coming{margin:14px 0 0; font-size:16px; line-height:1.45; color:var(--ink-2); max-width:110ch}
+.coming b{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-right:8px}
+
+/* bottom: live previews of what the audience sees now, and what comes next. Each preview renders the deck at its
+   real 1360x765 canvas and is scaled down to fit, so it always shows the desktop layout the audience sees. */
+/* the previews always keep at least ~40% of the window; a long script scrolls instead of squeezing them */
+.previews{flex:1 0 40vh; min-height:0; display:flex; gap:22px; align-items:stretch; padding:8px 26px 14px}
+.pv{min-width:0; min-height:0; display:flex; flex-direction:column; justify-content:flex-end}
+.pv.now-pv{flex:1.5} .pv.next-pv{flex:1}
+.pv .cap{flex:none; display:flex; justify-content:space-between; gap:10px; font:600 10px/1.2 "DM Sans",system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 7px}
+.pv .area{flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:flex-start}
+.pv .cap .t{color:var(--ink-2); text-transform:none; letter-spacing:.02em; font-family:"DM Sans",sans-serif; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* script sizes each box to the largest 16:9 rectangle that fits its area (CSS alone cannot hold both limits) */
+.pvbox{position:relative; flex:none; width:320px; height:180px; border-radius:12px; overflow:hidden; border:1px solid var(--line-strong); background:var(--paper); box-shadow:var(--shadow)}
+.now-pv .pvbox{border:2px solid color-mix(in oklab,var(--red) 55%,var(--line))}
+.pvbox iframe{position:absolute; left:0; top:0; width:1360px; height:765px; border:0; pointer-events:none; transform-origin:0 0}
+/* "On screen now" is a live copy of the deck: click, toggle, hover the rail, or flip the theme, and the shared screen follows */
+.now-pv .pvbox iframe{pointer-events:auto}
+.pv .cap .live{color:var(--green-ink)}
+.pvbox .end{position:absolute; inset:0; display:none; place-items:center; color:var(--muted); font:600 12px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase}
+.pvbox.ended iframe{visibility:hidden} .pvbox.ended .end{display:grid}
+
+/* background notes drawer (N) */
+.drawer{position:fixed; top:0; right:0; bottom:58px; width:min(46vw,760px); background:var(--navy); color:#E8EEF0; padding:22px 28px; overflow:auto;
+  transform:translateX(102%); transition:transform .28s ease; box-shadow:-12px 0 40px rgba(0,0,0,.2); z-index:5; font-size:16px; line-height:1.52}
+body.show-notes .drawer{transform:none}
+.drawer h2{font-size:18px; margin:0 0 10px; color:#fff}
+.drawer p{margin:0 0 9px}
+.drawer a{color:#9ED6C4}
+.drawer .nlbl{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#9ED6C4; display:block; margin:14px 0 5px}
+.drawer pre{font-family:"DM Mono",monospace; font-size:12px; line-height:1.5; white-space:pre-wrap; background:rgba(0,0,0,.22); border-radius:8px; padding:11px 13px; color:#EFE7D8}
+.drawer .dl{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#90A5B1; margin-bottom:12px}
+
+/* controls */
+.bar{flex:none; display:flex; gap:8px; align-items:center; padding:10px 26px; border-top:1px solid var(--line); background:color-mix(in oklab,var(--bg) 86%,var(--paper)); position:relative; z-index:6}
+.bar button{font:500 12px/1 "DM Sans",sans-serif; border:1px solid var(--line-strong); border-radius:999px; padding:9px 15px; background:var(--paper); color:var(--ink); cursor:pointer}
+.bar button:hover,.bar button[aria-pressed="true"]{border-color: var(--accent-ink); color: var(--accent-ink)}
+.bar button:focus-visible{outline:3px solid color-mix(in oklab,var(--red) 60%,white); outline-offset:3px}
+.bar .spacer{flex:1}
+.bar .keys{font:600 10px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+/* the link pill names the deck's state and is a link back to the deck window */
+.bar .link{font:600 12px/1 "DM Sans",system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+  border:1px solid var(--line-strong); border-radius:999px; padding:9px 14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px}
+.bar .link::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--muted)}
+.bar .link.on{color:var(--green-ink); border-color:color-mix(in oklab,var(--green) 55%,var(--line)); background:color-mix(in oklab,var(--db-mint,#9ED6C4) 26%,var(--paper))}
+.bar .link.on::before{background:var(--green)}
+.bar a.link:hover{border-color:var(--accent-ink); color:var(--accent-ink)}
+.bar a.link:focus-visible{outline:3px solid color-mix(in oklab,var(--red) 60%,white); outline-offset:3px}
+
+.stale{flex:none; margin:10px 26px 0; padding:10px 14px; border-radius:9px; font-size:14.5px; font-weight:600; color:var(--ink);
+  background:color-mix(in oklab,var(--amber,#BA7B23) 14%,var(--paper)); border:1px solid color-mix(in oklab,var(--amber,#BA7B23) 45%,var(--line))}
+.stale[hidden]{display:none}
+body.stale-deck .now-pv .pvbox iframe{pointer-events:none}
+.dead{margin:auto; max-width:560px; padding:26px; border:1px dashed var(--line-strong); border-radius:12px; color:var(--muted); text-align:center; line-height:1.5}
+#live{display:flex; flex-direction:column; flex:1; min-height:0}
+#live[hidden]{display:none}
+/* narrow window: keep the script and the current view; "Coming up" already covers what is next */
+@media(max-width:900px){ .previews{flex-basis:34vh} .pv.next-pv,.bar .keys{display:none} .say{font-size:20px} .bar{flex-wrap:wrap} }
+</style>
+</head>
+<body>
+  <div id="live" hidden>
+    <header class="top">
+      <div>
+        <div class="eyebrow" id="eyebrow"><span class="n" id="num">0</span><span id="pos">Now presenting</span></div>
+        <h1 class="now" id="now"></h1>
+      </div>
+      <div class="meta">
+        <span class="pill build" id="build">build 1</span>
+        <span class="pill" id="clock" title="Time since the presenter view linked">00:00</span>
+      </div>
+    </header>
+
+    <p class="stale" id="stale" role="alert" hidden>The deck tab is an older version than this presenter view, so clicks in the preview cannot reach it. Reload the deck tab, then press present again.</p>
+    <section class="script" aria-live="polite">
+      <p class="cue" id="cue" hidden></p>
+      <div class="lbl">Read aloud</div>
+      <p class="say" id="say"></p>
+      <p class="coming" id="coming"></p>
+    </section>
+
+    <section class="previews" aria-label="Live previews">
+      <div class="pv now-pv">
+        <div class="cap"><span>On screen now <span class="live">· live, click to use</span></span><span class="t" id="nowCap"></span></div>
+        <div class="area" id="nowArea"><div class="pvbox" id="nowBox"><iframe id="nowFrame" title="Current view of the deck, interactive"></iframe></div></div>
+      </div>
+      <div class="pv next-pv">
+        <div class="cap"><span>Up next</span><span class="t" id="nextCap"></span></div>
+        <div class="area" id="nextArea"><div class="pvbox" id="nextBox"><iframe id="nextFrame" title="Next view of the deck" tabindex="-1" aria-hidden="true"></iframe><div class="end">End of deck</div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="dead" class="dead">
+    Open this from the deck's <b>present</b> button so it can follow along. It shows the script to read aloud and a live view of
+    the deck, and its arrow keys move the deck on your second screen.
+  </div>
+
+  <aside class="drawer" id="drawer" aria-label="Background notes">
+    <div class="dl">Background notes · this topic</div>
+    <div id="notes"></div>
+  </aside>
+
+  <div class="bar">
+    <button type="button" id="prev">&lsaquo; Back</button>
+    <button type="button" id="next-btn">Next &rsaquo;</button>
+    <button type="button" id="prevTopic">&#9650; Topic</button>
+    <button type="button" id="nextTopic">Topic &#9660;</button>
+    <button type="button" id="notesBtn" aria-pressed="false">Topic notes</button>
+    <span class="spacer"></span>
+    <span class="keys">&larr; &rarr; build · &uarr; &darr; topic · N notes</span>
+    <a class="link" id="link" href="#" title="Back to the deck">deck: not linked</a>
+  </div>
+<script>
+(function(){
+  'use strict';
+  // The deck and this window are separate files. On file:// their origins are opaque, so every link
+  // runs over postMessage: the deck posts a full payload on each state change, and this window posts
+  // commands back. The two previews load the same deck with ?embed=1 and are told which state to show.
+  var opener = window.opener;
+  // Host link (presenter_link.py): the page that frames the deck may open this window itself, because a browser opens a
+  // pop-up only from a click in the same frame. Then ?deck= names the deck's frame in that page, and this window talks
+  // to that frame. HOME is the window "deck: linked" goes back to: that page, or the deck's own tab.
+  var HOME = window.opener;
+  var DECK_FRAME = (/[?&]deck=([\w-]+)/.exec(location.search) || [])[1] || null;
+  var BACK_NAME = (/[?&]back=([\w-]+)/.exec(location.search) || [])[1] || null;
+  if(DECK_FRAME && HOME){ try{ var deckFrame = HOME[DECK_FRAME]; if(deckFrame) opener = deckFrame; }catch(e){} }
+  // The deck hands us a link token in our URL and echoes it on every sync. We send it back on every message
+  // so a reloaded deck can tell its real presenter from any other window (see the deck's trust boundary).
+  // A page served with a CSP sandbox has an opaque origin even though its URL is http(s): self.origin says so,
+  // location.origin does not.
+  var OPAQUE_ORIGIN = (location.protocol === 'file:' || self.origin === 'null' || location.origin === 'null' || location.origin === '');
+  // on file:// every page has the same opaque origin, so accept only that; a hosted page accepts its own origin
+  function originOk(ev){ return OPAQUE_ORIGIN ? (ev.origin === 'null' || ev.origin === 'file://') : ev.origin === location.origin; }
+  // where this window posts: its own origin when hosted; '*' only on file://, where no exact origin exists
+  var TARGET = OPAQUE_ORIGIN ? '*' : location.origin;
+  var LINK_TOKEN = (function(){ try{ var m=/[?#&]htmlit=([^&]+)/.exec(location.search + location.hash); return m ? decodeURIComponent(m[1]) : null; }catch(e){ return null; } })();
+  var live = document.getElementById('live');
+  var dead = document.getElementById('dead');
+  var nowFrame = document.getElementById('nowFrame');
+  var nextFrame = document.getElementById('nextFrame');
+  // the deck commands this view sends (next, prev, nextTopic, prevTopic, apply) need a deck at this protocol or later
+  var MIN_DECK_PROTOCOL = 2;
+  var lastData = null, deckUrl = null, deckLoad = null, linkedAt = null;
+  var pending = {now:null, next:null}, ready = {now:false, next:false};
+
+  function setLinked(on){
+    var l = document.getElementById('link');
+    l.textContent = on ? 'deck: linked' : 'deck: not linked';
+    l.classList.toggle('on', on);
+    l.title = on ? 'Back to the deck' : (deckUrl ? 'Open the deck' : 'Open this from the deck\'s present button');
+    live.hidden = !on; dead.hidden = on;
+  }
+  function show(which, st, theme, views){
+    pending[which] = {type:'htmlit:show', state:st, theme:theme, views:views};
+    var f = which==='now' ? nowFrame : nextFrame;
+    if(ready[which] && f.contentWindow){ try{ f.contentWindow.postMessage(pending[which],TARGET); }catch(e){} }
+  }
+  // reload both previews whenever the deck reloads, so they always run the same code as the deck
+  function loadFrames(url, load){
+    if(url === deckUrl && load === deckLoad) return;
+    try{ if(new URL(url, location.href).protocol !== location.protocol) return; }catch(e){ return; }   // only a deck like this page
+    deckUrl = url; deckLoad = load; ready.now = ready.next = false;
+    nowFrame.src = url + '?embed=1&live=1'; nextFrame.src = url + '?embed=1';
+  }
+  nowFrame.addEventListener('load',function(){ ready.now = true; if(pending.now) show('now', pending.now.state, pending.now.theme, pending.now.views); });
+  nextFrame.addEventListener('load',function(){ ready.next = true; if(pending.next) show('next', pending.next.state, pending.next.theme, pending.next.views); });
+
+  function render(d){
+    lastData = d;
+    if(!linkedAt) linkedAt = Date.now();
+    try { document.documentElement.dataset.theme = d.theme || 'warm'; } catch(e){}
+    setLinked(true);
+    var st = d.state || {};
+    var total = Math.max(0,(d.total||1)-1);
+    document.getElementById('num').textContent = st.topic||0;
+    document.getElementById('pos').textContent = 'Topic ' + (st.topic||0) + ' of ' + total;
+    document.getElementById('now').textContent = d.topicTitle || ('Topic ' + (st.topic||0));
+    var b = document.getElementById('build');
+    b.textContent = d.buildLabel || (st.settled ? 'settled' : 'build ' + ((st.build||0)+1));
+    b.className = 'pill ' + (st.settled ? 'settled' : 'build');
+    document.getElementById('say').textContent = d.say || d.caption || '';
+    var cue = document.getElementById('cue');
+    cue.hidden = !d.cue;
+    cue.innerHTML = d.cue ? '<b>Do</b>' + escapeHtml(d.cue) : '';
+    var c = document.getElementById('coming');
+    if(d.next){
+      c.innerHTML = '<b>Coming up</b>' + (d.next.sameTopic ? '' : escapeHtml(d.next.title) + ': ') + escapeHtml(d.next.say || '');
+    } else { c.innerHTML = '<b>Coming up</b>End of deck. Close on the decision.'; }
+    document.getElementById('nowCap').textContent = (d.topicTitle || '') + ' · ' + (d.buildLabel || '');
+    document.getElementById('nextCap').textContent = d.next ? (d.next.title + ' · ' + d.next.buildLabel) : '';
+    document.getElementById('notes').innerHTML = d.notes || '<p>No notes for this topic.</p>';
+    var stale = !(d.protocol >= MIN_DECK_PROTOCOL);
+    document.getElementById('stale').hidden = !stale;
+    document.body.classList.toggle('stale-deck', stale);
+    if(d.deckUrl){ loadFrames(d.deckUrl, d.deckLoad || null); document.getElementById('link').href = d.deckUrl; }
+    show('now', st, d.theme, d.views);
+    var nb = document.getElementById('nextBox');
+    nb.classList.toggle('ended', !d.next);
+    if(d.next) show('next', d.next.state, d.theme, d.views);
+  }
+  function escapeHtml(t){ return String(t).replace(/[&<>"]/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); }
+  function cmd(c){ if(opener && !opener.closed){ try{ opener.postMessage({type:'htmlit:cmd',cmd:c,token:LINK_TOKEN},TARGET); }catch(e){} } }
+  function hello(){ if(opener && !opener.closed){ try{ opener.postMessage({type:'htmlit:hello',token:LINK_TOKEN},TARGET); }catch(e){} } }
+  function toggleNotes(){ var on = document.body.classList.toggle('show-notes'); document.getElementById('notesBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); }
+
+  window.addEventListener('message', function(ev){
+    var d = ev.data || {};
+    if(!originOk(ev)) return;                                      // a foreign-origin window is neither the deck nor our preview
+    if(d.type === 'htmlit:sync' && ev.source === opener){ if(LINK_TOKEN && d.link === LINK_TOKEN) render(d); return; }   // only the deck that opened us, with our token
+    if(ev.source !== nowFrame.contentWindow) return;
+    // the live preview changed (a click, toggle, rail jump, or theme): apply it to the real deck
+    if(d.type === 'htmlit:live' && opener && !opener.closed){ try{ opener.postMessage({type:'htmlit:cmd', cmd:'apply', state:d.state, views:d.views, theme:d.theme, token:LINK_TOKEN},TARGET); }catch(e){} }
+    // a key pressed while the live preview has focus works as if pressed here
+    if(d.type === 'htmlit:key'){ handleKey(d.key); }
+  });
+  document.getElementById('prev').addEventListener('click', function(){ cmd('prev'); });
+  document.getElementById('next-btn').addEventListener('click', function(){ cmd('next'); });
+  document.getElementById('prevTopic').addEventListener('click', function(){ cmd('prevTopic'); });
+  document.getElementById('nextTopic').addEventListener('click', function(){ cmd('nextTopic'); });
+  document.getElementById('notesBtn').addEventListener('click', toggleNotes);
+  // the link pill goes back to the deck: bring its window forward, or open the deck when that window is gone
+  document.getElementById('link').addEventListener('click', function(e){
+    // Back to the deck (presenter_link.py). Chrome ignores focus() from a pop-up on the window that opened it, so also
+    // open '' in that window by name: it comes forward and does not reload. A name that matches no window would open a
+    // blank one, so close anything that is not HOME.
+    if(HOME && !HOME.closed){
+      e.preventDefault();
+      try{ var back = window.open('', BACK_NAME || ('htmlit-deck-' + LINK_TOKEN)); if(back && back !== HOME) back.close(); }catch(err){}
+      try{ HOME.focus(); }catch(err){}
+      return;
+    }
+    // The deck's window is gone. A host that named its page (?home=, a path on this site) gets it back.
+    var home = (/[?&]home=([^&#]+)/.exec(location.search) || [])[1];
+    try{ home = home ? decodeURIComponent(home) : ''; }catch(err){ home = ''; }
+    if(/^\/(?!\/)/.test(home)){ this.href = location.origin + home; this.target = '_blank'; this.rel = 'noopener'; return; }
+    // The deck's window is gone. A deck that Solution Builder serves goes back to its project's Deck tab.
+    var sb = /^(.*)\/api\/projects\/([^\/]+)\/deck\//.exec(location.pathname);
+    if(sb){ this.href = location.origin + sb[1] + '/project/' + encodeURIComponent(decodeURIComponent(sb[2])) + '?tab=deck'; this.target = '_blank'; this.rel = 'noopener'; return; }
+    if(!deckUrl){ e.preventDefault(); return; }
+    this.target = '_blank'; this.rel = 'noopener';
+  });
+  function handleKey(k){
+    if(k === 'ArrowRight' || k === 'PageDown' || k === ' '){ cmd('next'); }
+    else if(k === 'ArrowLeft' || k === 'PageUp'){ cmd('prev'); }
+    else if(k === 'ArrowDown'){ cmd('nextTopic'); }
+    else if(k === 'ArrowUp'){ cmd('prevTopic'); }
+    else if(k === 'n' || k === 'N'){ toggleNotes(); }
+    else return false;
+    return true;
+  }
+  document.addEventListener('keydown', function(e){ if(handleKey(e.key)) e.preventDefault(); });
+
+  // elapsed time since the presenter view linked to the deck
+  setInterval(function(){
+    if(!linkedAt) return;
+    var s = Math.floor((Date.now()-linkedAt)/1000);
+    document.getElementById('clock').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }, 1000);
+
+  // handshake: ask the deck for the current state, then keep saying hello every 1.5 s. A reloaded deck
+  // forgets this window, so the heartbeat re-links it without a click. Show the standalone note if nothing answers.
+  if(!opener){ setLinked(false); }
+  else {
+    hello();
+    var tries = 0;
+    var t = setInterval(function(){
+      if(lastData || opener.closed){ clearInterval(t); return; }
+      if(++tries > 6){ clearInterval(t); setLinked(false); }
+      else hello();
+    }, 400);
+    setInterval(function(){ if(!opener.closed) hello(); }, 1500);
+  }
+  setInterval(function(){ if(opener && opener.closed && lastData){ setLinked(false); } }, 1000);
+
+  // size each box to the largest 16:9 rectangle in its area, then scale the 1360x765 deck into it
+  function fitFrame(area, box, frame){
+    var aw = area.clientWidth, ah = area.clientHeight; if(!aw || !ah) return;
+    var w = Math.max(160, Math.floor(Math.min(aw, ah*1360/765))), h = Math.round(w*765/1360);
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    frame.style.transform = 'scale(' + ((w-4)/1360) + ')';
+  }
+  var boxes = [[document.getElementById('nowArea'), document.getElementById('nowBox'), nowFrame],
+               [document.getElementById('nextArea'), document.getElementById('nextBox'), nextFrame]];
+  function fitAll(){ boxes.forEach(function(p){ fitFrame(p[0], p[1], p[2]); }); }
+  if('ResizeObserver' in window){ var ro = new ResizeObserver(fitAll); boxes.forEach(function(p){ ro.observe(p[0]); }); }
+  window.addEventListener('resize', fitAll); fitAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+{
+  "title": "Horizon Community Oncology Network: Drug Waste and Refund Recovery",
+  "audience": "Community oncology network leaders: pharmacy operations, finance, and clinic pharmacy leads",
+  "vertical": "Health system (provider)",
+  "decision": "Which near-expiry lots should move, and which wasted-drug credits must be claimed this week, before the money is lost?",
+  "story": {
+    "company": "Horizon Community Oncology Network, 12 community oncology clinics, each with an in-clinic pharmacy dispensing high-cost infusion and oral oncology drugs",
+    "protagonist": "Maya Patel, Pharmacy Operations Manager",
+    "challenge": "Expired oncology drugs were logged inconsistently across SharePoint lists and spreadsheets, and refund claims were missed or delayed. Wastage built up in October and peaked at about $269K in November, about 3 times the $90K monthly baseline, driven by expired Keytruda, Opdivo, and Darzalex lots at the Riverside and Lakeview clinics. Since 2026-09-01, Vantage Oncology Wholesale has credited about $0 of resolved claimable credit, against 62% to 77% recovery for the other suppliers.",
+    "journey": [
+      "The dashboard's Expiring Soon page shows $135K expiring in 30 days, $318K in 60, and $550K in 90, with Riverside and Lakeview holding the most near-expiry stock.",
+      "The Genie Agent ranks the lots to move first: Darzalex from Lakeview to Brookhaven, Keytruda from Riverside to Northgate, about $210K transferable across 7 lots.",
+      "The Wastage Log Review page shows Riverside and Lakeview log expired drugs about 23 days after expiration, against about 4 days at the other clinics.",
+      "The Refund Claims page shows Vantage recovery falling from about 78% before September 1 to about 0% since, with $48K denied as Filed outside return window.",
+      "Asked why, the Genie Agent cites the Vantage Returns and Credit Policy rev. 4: since 2026-09-01, claims must be filed within 30 days of expiration, and partial-vial waste is not creditable.",
+      "In the Horizon Pharmacy Waste and Refunds app, Maya finds 8 wastage logs worth about $55K whose filing window closes this week, the assistant drafts the claims, and on her approval they are submitted and written to Lakebase."
+    ],
+    "resolution": "The team brings the SharePoint lists and spreadsheets into one app: staff log wasted drugs at the point of discovery, Maya drafts and tracks every claim from Draft to Credited or Denied, near-expiry stock moves to clinics with demand, and leadership sees wastage, recovery, and supplier performance on one dashboard.",
+    "impact": "About $1.33M of annual oncology drug wastage made visible, about $234K of credit denied or never claimed last quarter brought into a tracked workflow, and an estimated $650K a year in savings from transfers and recovered credits."
+  },
+  "key_numbers": [
+    {
+      "label": "Clinics in the network",
+      "value": "12",
+      "illustrative": true
+    },
+    {
+      "label": "November wastage",
+      "value": "$269K",
+      "illustrative": true
+    },
+    {
+      "label": "Monthly wastage baseline",
+      "value": "$90K",
+      "illustrative": true
+    },
+    {
+      "label": "Annual wastage",
+      "value": "$1.33M",
+      "illustrative": true
+    },
+    {
+      "label": "Vantage recovery rate, before vs since Sep 1",
+      "value": "78% to 0%",
+      "illustrative": true
+    },
+    {
+      "label": "Other suppliers' recovery rate",
+      "value": "62% to 77%",
+      "illustrative": true
+    },
+    {
+      "label": "Days from expiry to log, Riverside and Lakeview vs other clinics",
+      "value": "23 vs 4",
+      "illustrative": true
+    },
+    {
+      "label": "Vantage filing window, rev. 4",
+      "value": "30 days (was 90)",
+      "illustrative": true
+    },
+    {
+      "label": "Stock expiring in 30 / 60 / 90 days",
+      "value": "$135K / $318K / $550K",
+      "illustrative": true
+    },
+    {
+      "label": "Transferable to clinics with demand",
+      "value": "$210K",
+      "illustrative": true
+    },
+    {
+      "label": "Lots to transfer",
+      "value": "7",
+      "illustrative": true
+    },
+    {
+      "label": "Denied as filed outside the return window",
+      "value": "$48K",
+      "illustrative": true
+    },
+    {
+      "label": "Outstanding claims",
+      "value": "$115K",
+      "illustrative": true
+    },
+    {
+      "label": "Average days to credit, Vantage vs others",
+      "value": "65 vs 38",
+      "illustrative": true
+    },
+    {
+      "label": "Credit denied or never claimed, last quarter",
+      "value": "$234K",
+      "illustrative": true
+    },
+    {
+      "label": "Logs whose filing window closes this week",
+      "value": "8",
+      "illustrative": true
+    },
+    {
+      "label": "Credit at risk this week",
+      "value": "$55K",
+      "illustrative": true
+    },
+    {
+      "label": "Top transfer: Darzalex, Lakeview to Brookhaven",
+      "value": "$59K",
+      "illustrative": true
+    },
+    {
+      "label": "Estimated annual savings",
+      "value": "$650K",
+      "illustrative": true
+    }
+  ],
+  "acts": [
+    {
+      "name": "What can we still save",
+      "surface": "Expiring Soon dashboard",
+      "minutes": 2,
+      "do": "Open the Horizon Oncology Drug Waste and Refunds dashboard on the Expiring Soon page. Point to the 30, 60, and 90 day tiles, then the bar chart by clinic, then the Transfer to another clinic table.",
+      "say": "Every Monday Maya starts here. $135K of oncology stock expires in the next 30 days and $550K within 90, and most of it sits at Riverside and Lakeview.",
+      "question": "How does your team find out today which lots are about to expire, and how early?",
+      "shows": "$550K of stock expires within 90 days, most of it at Riverside and Lakeview.",
+      "number": {
+        "value": "$135K",
+        "label": "expiring in 30 days"
+      },
+      "resource": "Waste and Refunds dashboard"
+    },
+    {
+      "name": "What to move first",
+      "surface": "Genie Agent",
+      "minutes": 1,
+      "do": "Open the Genie Agent and ask: Which near-expiry drugs should we transfer first, and to which clinic?",
+      "say": "Maya asks in plain words. The Genie Agent ranks the lots the holding clinic will not use in time against the clinics that use the same drug every week: Darzalex from Lakeview to Brookhaven first.",
+      "question": "When stock is about to expire at one clinic, how do you find another clinic that can use it?",
+      "shows": "Seven lots ranked for transfer, led by Darzalex from Lakeview to Brookhaven.",
+      "number": {
+        "value": "$210K",
+        "label": "transferable"
+      },
+      "resource": "Waste and Refunds Genie Agent"
+    },
+    {
+      "name": "Late and incomplete logs",
+      "surface": "Wastage Log Review dashboard",
+      "minutes": 1,
+      "do": "Switch to the Wastage Log Review page. Show the weekly wastage chart, the days from expiry to log by clinic, then the review queue at the bottom.",
+      "say": "Wastage peaked in November and is easing. The reason claims are missed is visible here: Riverside and Lakeview log expired drugs about 23 days after expiration, everyone else about 4.",
+      "question": "How long after a drug expires does it get logged at your clinics today?",
+      "shows": "Riverside and Lakeview log expired drugs about 23 days late.",
+      "number": {
+        "value": "23 vs 4",
+        "label": "days from expiry to log"
+      },
+      "resource": "Waste and Refunds dashboard"
+    },
+    {
+      "name": "Claims by supplier",
+      "surface": "Refund Claims dashboard",
+      "minutes": 2,
+      "do": "Switch to the Refund Claims page. Show the claims by status, the claimed vs credited bars by supplier, then the recovery rate before and since September 1.",
+      "say": "One supplier stands out. Vantage Oncology Wholesale recovered about 78% of claimable credit before September 1, and about nothing since. The largest denied amount carries the reason Filed outside return window.",
+      "question": "Which supplier conversations would change if you had this view for the last year?",
+      "shows": "Vantage recovery falls from about 78% to about 0% after September 1.",
+      "number": {
+        "value": "78% to 0%",
+        "label": "Vantage recovery rate"
+      },
+      "resource": "Waste and Refunds dashboard"
+    },
+    {
+      "name": "Ask why",
+      "surface": "Genie Agent",
+      "minutes": 1,
+      "do": "In the Genie Agent, in Agent mode, ask: Why are so many Vantage claims being denied? Open the cited policy file.",
+      "say": "The Genie Agent reads the claims and the supplier policy files together. Vantage's policy rev. 4, effective September 1, cut the filing window from 90 to 30 days after expiration and made partial vials non-creditable, and the late logs at two clinics miss that window.",
+      "question": "Where do your supplier return policies live today, and who notices when one changes?",
+      "shows": "The answer cites the Vantage policy rev. 4: 30 days to file, partial vials not creditable.",
+      "number": {
+        "value": "30 days",
+        "label": "Vantage filing window, was 90"
+      },
+      "resource": "Waste and Refunds Genie Agent"
+    },
+    {
+      "name": "Use it or move it",
+      "surface": "Expiring Soon and Log Waste app pages",
+      "minutes": 2,
+      "do": "Open the Horizon Pharmacy Waste and Refunds app on the Expiring Soon page. Point to the clinic grid, then click Transfer to another clinic on the Darzalex lot. Open Log Waste and log one expired Keytruda vial.",
+      "say": "This app brings the SharePoint lists into one place. A pharmacist logs an expired vial at the point of discovery, and the form shows the supplier and the date the claim must be filed by. Transfers go to the clinic with demand.",
+      "question": "Which fields in your SharePoint lists are most often left blank today?",
+      "shows": "A wasted vial logged, with its claim deadline shown on the form.",
+      "resource": "Expiring Soon page"
+    },
+    {
+      "name": "Claim it before the window closes",
+      "surface": "App assistant",
+      "minutes": 2,
+      "do": "In the app's assistant, ask: Which wastage logs will miss a supplier filing window this week? Then: Draft refund claims for them. Read the draft, then answer: Yes, create and submit them. Open the Refund Claims page.",
+      "say": "The assistant finds 8 logs worth about $55K whose window closes this week, drafts the claims by supplier, and stops for Maya's approval. On her yes, the claims are submitted and written to Lakebase, each with an audit trail.",
+      "question": "Which steps in your claim process would you let an assistant draft, with a manager approving?",
+      "shows": "Eight claims drafted, approved by Maya, and submitted, with claims at risk down to zero.",
+      "number": {
+        "value": "$55K",
+        "label": "credit at risk this week"
+      },
+      "resource": "Refund Claims page"
+    },
+    {
+      "name": "What leadership sees",
+      "surface": "Leadership Analytics dashboard",
+      "minutes": 1,
+      "do": "Open the Leadership Analytics page: wastage by month, clinic, drug, and supplier, the recovery rate, average days to credit, and the supplier scorecard. After the call, click Reset demo in the app.",
+      "say": "Finance and leadership see the same governed numbers, read only: $1.33M of wastage a year, recovery by supplier, and how long each supplier takes to pay.",
+      "question": "What would you bring to your next supplier negotiation from this view?",
+      "shows": "Wastage, recovery, and days to credit by supplier on one page.",
+      "number": {
+        "value": "65 vs 38",
+        "label": "days to credit, Vantage vs others"
+      },
+      "resource": "Waste and Refunds dashboard"
+    }
+  ],
+  "products": [
+    {
+      "name": "Unity Catalog",
+      "layer": "Unified governance",
+      "c": "Control",
+      "shows": "The tables and the supplier policy files are governed in one catalog.",
+      "resource": "Waste and refunds catalog"
+    },
+    {
+      "name": "Unity Catalog volume",
+      "layer": "Unified governance",
+      "c": "Control",
+      "shows": "Supplier return policies and Horizon procedures in a governed volume the Genie Agent reads and cites.",
+      "resource": "Supplier policy documents"
+    },
+    {
+      "name": "Genie Agent",
+      "layer": "Agentic work",
+      "c": "Context",
+      "shows": "Maya asks which lots to move and why Vantage claims are denied, and gets answers from the tables and the policy files, with citations.",
+      "resource": "Waste and Refunds Genie Agent"
+    },
+    {
+      "name": "AI/BI dashboard",
+      "layer": "Agentic work",
+      "c": "Context",
+      "shows": "Expiring stock, wastage logs, refund claims, and leadership analytics on four pages.",
+      "resource": "Waste and Refunds dashboard"
+    },
+    {
+      "name": "Databricks Apps",
+      "layer": "Agentic apps",
+      "c": "Control",
+      "shows": "The Horizon Pharmacy Waste and Refunds app, where staff log waste, request transfers, and Maya approves claims, each write stamped with her identity.",
+      "resource": "Horizon Pharmacy Waste and Refunds app"
+    },
+    {
+      "name": "Lakebase",
+      "layer": "Agentic data",
+      "c": "Context",
+      "shows": "Wastage logs, refund claims, and transfers written by the app, with an audit trail on every change.",
+      "resource": "Lakebase database"
+    }
+  ],
+  "resources": [
+    {
+      "name": "Horizon Pharmacy Waste and Refunds app",
+      "kind": "Databricks App",
+      "url": null
+    },
+    {
+      "name": "Expiring Soon page",
+      "kind": "App page",
+      "url": null
+    },
+    {
+      "name": "Refund Claims page",
+      "kind": "App page",
+      "url": null
+    },
+    {
+      "name": "Waste and Refunds dashboard",
+      "kind": "AI/BI dashboard",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/sql/dashboardsv3/01f1f97ea26b1817be285d936c049c31"
+    },
+    {
+      "name": "Waste and Refunds Genie Agent",
+      "kind": "Genie Agent",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/genie/rooms/01f1f97e9c16106ba1593fccfc0bf313"
+    },
+    {
+      "name": "Supplier policy documents",
+      "kind": "Unity Catalog volume",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/explore/data/volumes/solution_builder/demo_oncology_waste_refunds_1376bb/oncology_documents_1376bb?o=7474648945524605"
+    },
+    {
+      "name": "Waste and refunds catalog",
+      "kind": "Unity Catalog schema",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/explore/data/solution_builder/demo_oncology_waste_refunds_1376bb?o=7474648945524605"
+    },
+    {
+      "name": "Lakebase database",
+      "kind": "Lakebase project",
+      "url": "https://fevm-sb-shared-remote-target-ws.cloud.databricks.com/lakebase/projects/244c43ed-5ef2-45db-b5cd-66ea9cf9fedd"
+    }
+  ],
+  "discovery": [
+    "Where do expired and wasted drugs get logged across your clinics today, and how long after expiry?",
+    "How many refund claims per month does your team file, and how do you know which ones were missed?",
+    "Which supplier return policies have changed in the last year, and how did your clinics find out?",
+    "Which clinics could take near-expiry stock from another clinic, and who decides today?"
+  ],
+  "next_step": "We propose a one-day workshop on your own wastage logs and supplier claims that ends with recovery by supplier and a decision on the first build.",
+  "sources": [
+    "README.md: project narrative and demo script",
+    "resources.json: deployed resources and capabilities",
+    "context/source-brief.md: the original brief",
+    "architecture.md: system design",
+    "specifications/01-lakeflow.md, 04-ai-bi.md, app/: data, dashboard, Genie Agent, and app details",
+    "html-it DATABRICKS_POSITIONING.md and positioning_data.json: Health system (provider) vertical and 4 C's"
+  ],
+  "deck": {
+    "eyebrow": "Community oncology \u00b7 Drug waste and refund recovery demo",
+    "title_lead": "Oncology drug waste:",
+    "title_accent": "use it, move it, or claim it",
+    "byline": "For community oncology network leaders",
+    "title_say": "Welcome, everyone. Thank you for the time today. Everything you will see runs on synthetic data for Horizon Community Oncology Network, a demo network of 12 clinics.",
+    "headline": "Vantage credits fell to about zero after a policy change, while $550K of stock expires in 90 days.",
+    "glossary": {
+      "NDC": "National Drug Code",
+      "SOP": "standard operating procedure"
+    },
+    "big_picture": {
+      "eyebrow": "The big picture \u00b7 illustrative demo data",
+      "title_lead": "One network,",
+      "title_accent": "wastage up, credits slipping",
+      "system": {
+        "k": "The network",
+        "v": "12 clinics",
+        "s": "Each with an in-clinic pharmacy for oncology drugs",
+        "say": "Meet Horizon Community Oncology Network: 12 community oncology clinics, each with an in-clinic pharmacy dispensing high-cost infusion and oral cancer drugs."
+      },
+      "signal": {
+        "k": "The signal",
+        "v": "$90K to $269K",
+        "s": "Monthly oncology drug wastage, baseline to November",
+        "say": "Monthly oncology drug wastage ran at about 90 thousand dollars, then rose to about 269 thousand in November, about three times the baseline.",
+        "chart": {
+          "from": "$90K",
+          "to": "$269K",
+          "band": "Baseline: about $90K a month",
+          "label": "Monthly wastage rose from about $90K to about $269K in November, against a baseline of about $90K a month"
+        }
+      },
+      "stakes": {
+        "k": "The stakes",
+        "v": "$234K",
+        "s": "of credit denied or never claimed last quarter",
+        "say": "And the credits that should offset it are slipping: last quarter, 234 thousand dollars of credit was denied or never claimed. Since September 1, Vantage Oncology Wholesale recovery fell from about 78% to about zero."
+      },
+      "settled_caption": "Horizon: wastage tripled in November, and $234K of credit was lost last quarter.",
+      "settled_say": "That is the big picture: wastage tripled, and the credits that should offset it are being lost. Now the details."
+    },
+    "intro": {
+      "title_lead": "From late logs",
+      "title_accent": "to claims filed on time",
+      "goals": [
+        {
+          "t": "See what expires",
+          "s": "Use it or move it first"
+        },
+        {
+          "t": "Find the cause",
+          "s": "Late logs, a changed policy"
+        },
+        {
+          "t": "Claim it in time",
+          "s": "Approved, tracked to credit"
+        }
+      ],
+      "goal_say": "Our goal: show how a pharmacy operations team sees what is about to expire, finds why credits are lost, and files every claim inside the supplier's window.",
+      "demo_label": "Horizon, one Monday morning"
+    },
+    "story": {
+      "eyebrow": "The story in detail \u00b7 illustrative demo data",
+      "title_lead": "Late logs, a shorter window,",
+      "title_accent": "claims filed in time",
+      "cards": [
+        {
+          "k": "The cause",
+          "v": "23 days late",
+          "s": "Riverside and Lakeview, against about 4 days elsewhere",
+          "say": "The cause is timing. Riverside and Lakeview log expired drugs about 23 days after expiration, against about 4 days at the other clinics."
+        },
+        {
+          "k": "The rule",
+          "v": "30 days to file",
+          "s": "Vantage policy rev. 4, since September 1",
+          "say": "Then the rule changed. Since September 1, Vantage requires claims within 30 days of expiration, down from 90, and no longer credits partial vials."
+        },
+        {
+          "k": "The plan",
+          "v": "8 claims, $55K",
+          "s": "Filing window closes this week",
+          "say": "Maya Patel runs pharmacy operations for the network. Eight wastage logs, worth about 55 thousand dollars of credit, have a filing window that closes this week. The assistant drafts the claims and waits for her approval."
+        },
+        {
+          "k": "The write-back",
+          "v": "Lakebase",
+          "s": "Claims submitted, each with an audit trail",
+          "say": "On her yes, the claims are submitted and written to Lakebase, where the claims tracker follows each one to credit."
+        },
+        {
+          "k": "The outcome",
+          "v": "$650K a year",
+          "s": "Estimated from transfers and recovered credits",
+          "say": "Across transfers and recovered credits, the network estimates about 650 thousand dollars a year back."
+        }
+      ],
+      "settled_caption": "Late logs, a changed rule, the claims at risk, the write-back, and the outcome.",
+      "settled_say": "That is the story in detail: late logs, a changed rule, the claims at risk, and what it is worth. Now we see it live."
+    },
+    "live_demo": {
+      "title_lead": "Eight steps,",
+      "title_accent": "from expiring stock to filed claims"
+    },
+    "one_decision": {
+      "eyebrow": "One pharmacy operations decision",
+      "title_lead": "Four reasons",
+      "title_accent": "your pharmacy team can rely on it",
+      "claims": {
+        "Context": {
+          "v": "Data and policies together",
+          "s": "Claims, logs, and supplier files",
+          "say": "First, context. The answer draws on the wastage logs, the claims, and the supplier policy files at once.",
+          "detail": [
+            [
+              "Data and documents together.",
+              "The Genie Agent reads the claims tables and cites the supplier policy file that explains a denial."
+            ],
+            [
+              "Earlier action.",
+              "Logs whose filing window closes this week show up while there is still time to claim."
+            ]
+          ]
+        },
+        "Control": {
+          "v": "Approved and audited",
+          "s": "A person approves every claim",
+          "say": "Second, control. The assistant drafts, Maya approves, and every claim and log carries an audit trail in Lakebase. The source tables and policy files are governed in Unity Catalog.",
+          "detail": [
+            [
+              "Governed in one catalog.",
+              "The tables and the supplier policy files are governed in Unity Catalog."
+            ],
+            [
+              "Every write approved.",
+              "Claims are submitted only after Maya says yes, and each one records who approved it."
+            ]
+          ]
+        },
+        "Choice": {
+          "v": "Open format",
+          "s": "Data in open Delta tables",
+          "say": "Fourth, choice. The demo's tables are Delta tables, an open format other engines can read.",
+          "detail": [
+            [
+              "Open tables.",
+              "The claims, wastage, and inventory tables are Delta tables in Unity Catalog."
+            ]
+          ]
+        },
+        "Cost": {
+          "v": "Serverless data layer",
+          "s": "Lakebase beside the lakehouse",
+          "say": "Third, cost. The app's database is Lakebase, serverless Postgres, so there is no separate database server to run beside the lakehouse.",
+          "detail": [
+            [
+              "Serverless Postgres.",
+              "The app's logs, claims, and transfers live in Lakebase, next to the lakehouse tables."
+            ]
+          ]
+        }
+      }
+    },
+    "four_cs": {
+      "Context": {
+        "s": "Genie Agent over tables and policy files",
+        "detail": "The Genie Agent answers from the claims and wastage tables and cites the supplier policy files in the same answer."
+      },
+      "Control": {
+        "s": "Unity Catalog, approval before write",
+        "detail": "The tables and policy files are governed in Unity Catalog, and the app writes claims to Lakebase only after Maya approves, with an audit trail."
+      },
+      "Choice": {
+        "s": "Open Delta tables",
+        "detail": "The demo's tables are Delta tables in Unity Catalog, an open format other engines can read."
+      },
+      "Cost": {
+        "s": "Lakebase, serverless Postgres",
+        "detail": "The app writes to Lakebase, serverless Postgres beside the lakehouse, with no separate database server to run."
+      }
+    },
+    "platform": {
+      "title_lead": "Every step,",
+      "title_accent": "on one governed platform"
+    },
+    "phases": {
+      "title_lead": "After drug waste,",
+      "title_accent": "where to grow next"
+    },
+    "close": {
+      "title_lead": "Two clinics, one supplier,",
+      "title_accent": "one first step",
+      "next_v": "One-day workshop",
+      "next_s": "Your data, recovery by supplier, a first build"
+    },
+    "notes": {
+      "big-picture": "Say once that every figure is demo data for a demo network built on synthetic data. The recovery rate is credited dollars divided by credited, denied, and never-claimed dollars, with claims still in flight left out. All dates count from a fixed demo date, December 16, 2026.",
+      "close": "Recap what the room said in the discovery moments. Name the owner and a date before you leave. The workshop is a discovery step, so do not imply a production commitment. The estimated savings come from the demo's own story, so resize them with the buyer's wastage and claim volumes before quoting a figure."
+    }
+  }
+}

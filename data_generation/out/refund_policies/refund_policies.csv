@@ -1,0 +1,7 @@
+policy_id,supplier_id,revision,effective_date,end_date,filing_window_days,credit_pct_unopened_expired,partial_vial_creditable,partial_vial_credit_pct,damaged_creditable,recall_credit_pct,policy_document,is_current
+RCP-MER-2026,SUP-01,2,2026-01-01,,120,100,False,0,False,100,Meridian_Returns_Credit_Policy.pdf,True
+RCP-ONS-2025,SUP-02,3,2025-07-01,,90,90,False,0,False,100,OncoSource_Returns_Credit_Policy.pdf,True
+RCP-VAN-2025,SUP-03,3,2025-01-01,2026-08-31,90,80,True,50,False,100,Vantage_Returns_Credit_Policy_rev3.pdf,False
+RCP-VAN-2026,SUP-03,4,2026-09-01,,30,80,False,0,False,100,Vantage_Returns_Credit_Policy_rev4.pdf,True
+RCP-KEY-2026,SUP-04,1,2026-03-15,,180,100,True,50,True,100,Keystone_Biopharma_Direct_Returns_Policy.pdf,True
+RCP-NST-2025,SUP-05,2,2025-10-01,,60,85,False,0,False,100,NorthStar_Returns_Credit_Policy.pdf,True

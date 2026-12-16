@@ -1,0 +1,25 @@
+ndc,drug_name,generic_name,drug_form,package_description,unit_cost_usd,primary_supplier_id,therapeutic_class
+00006-3026-02,Keytruda,pembrolizumab,infusion,100 mg/4 mL single-dose vial,5800,SUP-03,PD-1 inhibitor
+00003-3774-12,Opdivo,nivolumab,infusion,240 mg/24 mL single-dose vial,7100,SUP-03,PD-1 inhibitor
+57894-0502-05,Darzalex,daratumumab,infusion,400 mg/20 mL single-dose vial,7600,SUP-03,Anti-CD38 mAb
+50242-0917-01,Tecentriq,atezolizumab,infusion,1200 mg/20 mL single-dose vial,9800,SUP-01,PD-L1 inhibitor
+50242-0134-01,Herceptin,trastuzumab,infusion,150 mg single-dose vial,4900,SUP-02,HER2 mAb
+50242-0060-01,Avastin,bevacizumab,infusion,400 mg/16 mL single-dose vial,3100,SUP-02,VEGF inhibitor
+50242-0053-06,Rituxan,rituximab,infusion,500 mg/50 mL single-dose vial,4300,SUP-01,Anti-CD20 mAb
+00310-4611-50,Imfinzi,durvalumab,infusion,500 mg/10 mL single-dose vial,4100,SUP-04,PD-L1 inhibitor
+65597-0406-01,Enhertu,fam-trastuzumab deruxtecan,infusion,100 mg single-dose vial,2600,SUP-04,HER2 ADC
+76075-0102-01,Kyprolis,carfilzomib,infusion,60 mg single-dose vial,2400,SUP-01,Proteasome inhibitor
+63020-0049-01,Velcade,bortezomib,infusion,3.5 mg single-dose vial,1700,SUP-05,Proteasome inhibitor
+00002-7623-01,Alimta,pemetrexed,infusion,500 mg single-dose vial,3400,SUP-02,Antifolate
+68817-0134-50,Abraxane,paclitaxel protein-bound,infusion,100 mg single-dose vial,1450,SUP-05,Taxane
+00003-2327-11,Yervoy,ipilimumab,infusion,200 mg/40 mL single-dose vial,16500,SUP-04,CTLA-4 inhibitor
+00703-4239-01,Carboplatin,carboplatin,infusion,450 mg/45 mL multi-dose vial,40,SUP-05,Platinum
+00703-4767-01,Paclitaxel,paclitaxel,infusion,300 mg/50 mL multi-dose vial,60,SUP-05,Taxane
+00409-0185-01,Gemcitabine,gemcitabine,infusion,1 g single-dose vial,55,SUP-02,Antimetabolite
+00703-3985-01,Oxaliplatin,oxaliplatin,infusion,100 mg/20 mL single-dose vial,90,SUP-01,Platinum
+57962-0140-28,Imbruvica,ibrutinib,oral,140 mg x 28 tablets,15900,SUP-04,BTK inhibitor
+00069-0187-21,Ibrance,palbociclib,oral,125 mg x 21 capsules,14800,SUP-01,CDK4/6 inhibitor
+59572-0425-28,Revlimid,lenalidomide,oral,25 mg x 28 capsules,19700,SUP-03,Immunomodulator
+00469-0125-99,Xtandi,enzalutamide,oral,40 mg x 120 capsules,13400,SUP-02,Androgen receptor inhibitor
+00310-1349-30,Tagrisso,osimertinib,oral,80 mg x 30 tablets,17200,SUP-05,EGFR inhibitor
+00310-0679-60,Lynparza,olaparib,oral,150 mg x 60 tablets,15300,SUP-04,PARP inhibitor
